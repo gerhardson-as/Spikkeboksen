@@ -78,6 +78,9 @@ dialog#ordre .inp input{text-align:start}
 a.btnlink{display:inline-flex; align-items:center; border:1.5px solid var(--ink); border-radius:3px; padding:7px 12px; color:var(--ink); text-decoration:none; font-weight:600; font-size:14px}
 a.btnlink:hover{background:var(--ink); color:var(--sheet)}
 a.btnlink[hidden]{display:none}
+.c3d{width:100%; height:360px; display:block; touch-action:none; cursor:grab; background:linear-gradient(var(--sheet), var(--bg)); border:1px solid var(--rule); border-radius:3px}
+.c3d.drag{cursor:grabbing}
+.c3d:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
 dialog#ordre ol{padding-inline-start:20px}
 .prisbar strong{font-size:17px; font-variant-numeric:tabular-nums}
 .prisbar a{color:inherit}
@@ -262,6 +265,17 @@ svg text.roomt{fill:var(--ply-line); font-size:12px; font-variant-numeric:tabula
   th,td{padding-inline-end:8px}
   th:last-child,td:last-child{padding-inline-end:0}
 }
+/* PC: sida står stille, panelet til venstre og teikningane til høgre rullar kvar for seg (frå 0.21). */
+@media screen and (min-width:901px){
+  html, body{height:100%}
+  body{overflow:hidden}
+  .wrap{height:100vh; height:100dvh; padding-bottom:12px; gap:14px}
+  .layout{flex:1 1 auto; min-height:0; grid-template-rows:minmax(0,1fr); align-items:stretch}
+  .panel{position:relative; top:auto; max-height:none; min-height:0; overflow-y:auto; overscroll-behavior:contain}
+  .sheet{min-height:0; overflow-y:auto; overscroll-behavior:contain}
+  .foot{flex:none; margin:0}
+  .panel .prisbar{top:-16px; box-shadow:0 -1px 0 var(--sheet)}
+}
 @media (prefers-reduced-motion: reduce){ *{transition:none !important; scroll-behavior:auto !important} }
 </style>
 </head>
@@ -270,15 +284,15 @@ svg text.roomt{fill:var(--ply-line); font-size:12px; font-variant-numeric:tabula
 
   <header class="tb">
     <div class="tb-main">
-      <p class="kind">Arbeidsskisse · alle mål i mm</p>
+      <p class="kind">Design spikkeboksen din · alle mål i mm</p>
       <h1>Spikkeboksen SIGURD</h1>
     </div>
     <dl class="tb-cells">
       <div><dt>Material</dt><dd id="tb-mat">Kryssfiner 5 mm</dd></div>
       <div><dt>Utvendig</dt><dd id="tb-ut">275 × 95 × 95</dd></div>
       <div><dt>Innvendig</dt><dd id="tb-inn">265 × 85 × 85</dd></div>
-      <div><dt>Revisjon</dt><dd id="tb-rev">A · 27.11.2026</dd></div>
-      <div><dt>Status</dt><dd><span class="chip" id="chip">Utkast</span></dd></div>
+      <div><dt>Utgangspunkt</dt><dd id="tb-rev">Standardboksen</dd></div>
+      <div><dt>Mål</dt><dd><span class="chip" id="chip">Standard</span></dd></div>
       <div><dt><label for="lang"><span aria-hidden="true">🌐 </span>Språk<span id="lang-en"><span aria-hidden="true"> / </span><span lang="en" dir="ltr">Language</span></span></label></dt><dd><select id="lang" class="langsel" dir="ltr"></select></dd></div>
     </dl>
   </header>
@@ -330,14 +344,17 @@ svg text.roomt{fill:var(--ply-line); font-size:12px; font-variant-numeric:tabula
         <div class="field"><label for="p-fs">Mellomrom mellom fingrane</label><div class="inp"><input id="p-fs" type="number" inputmode="decimal" step="0.5"><span>mm</span></div></div>
         <div class="field wide"><label for="p-fe">Minste endestykke</label><div class="inp"><input id="p-fe" type="number" inputmode="decimal" step="0.5"><span>mm</span></div></div>
         <p class="hint wide">Med eigne mål blir fingrane sentrerte på kvar kant, og det som blir att, går likt til kvar ende. Kantar som er for korte til éin finger, får automatisk deling.</p>
-        <div class="field"><label for="p-play">Spel i skøytane</label><div class="inp"><input id="p-play" type="number" inputmode="decimal" step="0.05"><span>mm</span></div></div>
+        <div class="field"><label for="p-play">Klaring i fingerskøytane</label><div class="inp"><input id="p-play" type="number" inputmode="decimal" step="0.05"><span>mm</span></div></div>
         <div class="field"><label for="p-xl">Sliperom</label><div class="inp"><input id="p-xl" type="number" inputmode="decimal" step="0.1"><span>mm</span></div></div>
-        <p class="hint wide">Spel gjer hola større enn fingrane, utan å endra måla på boksen. Sliperom lèt fingrane stå litt ut, så dei kan slipast i flukt etter liming.</p>
+        <p class="hint wide">Klaring gjer hola litt større enn fingrane, så delane glir lettare saman. Måla på boksen blir ikkje endra. 0 gjev stram passform, som er best til liming. 0,1–0,2 mm gjer det lettare å setja saman. Sliperom lèt fingrane stå litt ut, så dei kan slipast i flukt etter liming.</p>
         <h3 class="sub">Kantlister</h3>
         <label class="check"><input type="checkbox" id="p-list">Kantlister for skruefeste</label>
         <div class="field wide"><label for="p-lw">Listbreidd</label><div class="inp"><input id="p-lw" type="number" inputmode="decimal" step="1"><span>mm</span></div></div>
         <h3 class="sub">Laser</h3>
         <div class="field wide"><label for="p-kerf">Skjerebreidd (kerf)</label><div class="inp"><input id="p-kerf" type="number" inputmode="decimal" step="0.01"><span>mm</span></div></div>
+        <div class="actions wide"><button type="button" id="btn-kerf">Last ned prøvebit (SVG)</button></div>
+        <p class="hint wide">Skjer prøvebiten i same plate før du skjer boksen. Stikk ein bit av plata ned i spora på kammen: talet under sporet der biten sit fast utan å vera for trong, er skjerebreidda du skal skriva inn. Firkanten er 20 × 20 mm utan kompensasjon, så skjerebreidda er 20 minus det du måler. Fingerprøva viser korleis skøytane passar med innstillingane dine.</p>
+        <p class="msg wide" id="kerf-msg" role="status" hidden></p>
         <div class="field wide"><label for="p-mach">Lasermaskin</label><div class="inp"><select id="p-mach">
           <option value="bbpro">FLUX Beambox Pro (595 × 395 mm)</option>
           <option value="eige">eige arbeidsflate</option>
@@ -355,7 +372,12 @@ svg text.roomt{fill:var(--ply-line); font-size:12px; font-variant-numeric:tabula
       <div class="actions">
         <button type="button" id="btn-reset" disabled></button>
         <button type="button" id="btn-copy">Kopier måla</button>
+        <button type="button" id="btn-save">Lagra design</button>
+        <button type="button" id="btn-open">Opna design</button>
+        <input type="file" id="f-open" accept=".json,application/json" hidden>
       </div>
+      <p class="hint">Lagra designet som fil og opna det igjen seinare. Ei bestillingsfil (bestilling-….json) kan òg opnast.</p>
+      <p class="msg" id="design-msg" role="status" hidden></p>
       <textarea id="copy-out" rows="3" readonly hidden aria-label="Måla som tekst"></textarea>
       <details class="pgrp" open>
         <summary><h2 id="h-inn-p">Innreiing</h2></summary>
@@ -562,6 +584,8 @@ svg text.roomt{fill:var(--ply-line); font-size:12px; font-variant-numeric:tabula
         <table class="pris" id="pris-tab"><tbody id="pris-rows"></tbody></table>
         <p class="status" id="pris-status" role="status"></p>
         <p class="hint" id="pris-ship"></p>
+        <div class="actions"><button type="button" id="btn-guide2">Monteringsrettleiing (PDF)</button></div>
+        <p class="msg" id="pris-msg" role="status" hidden></p>
       </details>
     </aside>
 
@@ -602,6 +626,15 @@ svg text.roomt{fill:var(--ply-line); font-size:12px; font-variant-numeric:tabula
 
     <main class="sheet">
 
+      <section aria-labelledby="h-3d">
+        <h2 id="h-3d">Boksen i 3D</h2>
+        <figure>
+          <canvas id="c3d" class="c3d" tabindex="0" role="img" aria-label="Tredimensjonal vising av boksen"></canvas>
+          <figcaption>Dra med musa eller fingeren for å snu boksen. Piltastane verkar òg når biletet er valt. Innreiing og kantlister er ikkje med i 3D-visinga.</figcaption>
+        </figure>
+        <div class="actions"><button type="button" id="b3d-open" aria-pressed="false">Opna loket</button><button type="button" id="b3d-reset">Tilbakestill visinga</button></div>
+      </section>
+
       <section aria-labelledby="h-sam">
         <h2 id="h-sam">Samanstilling</h2>
         <figure>
@@ -637,6 +670,8 @@ svg text.roomt{fill:var(--ply-line); font-size:12px; font-variant-numeric:tabula
           <figcaption>Alle delane lagde ut med 4 mm mellomrom og 5 mm marg, på fleire plater når éi ikkje held. Ei plate som er lite brukt, er teikna open nedst. Den raude linja er skjerelinja. Ho er flytta ut ei halv skjerebreidd, slik at delane får måla i kapplista når dei er skorne. Gravering er ikkje med i fila.</figcaption>
         </figure>
         <div class="actions" id="cut-actions"></div>
+        <div class="actions"><button type="button" id="btn-tpl">Mal til utskrift 1:1 (PDF)</button><button type="button" id="btn-guide">Monteringsrettleiing (PDF)</button></div>
+        <p class="hint">Malen er for deg som vil saga ut delane for hand: skriv ut på A4 i full storleik, teip arka saman og lim malen på plata.</p>
         <p class="msg" id="cut-msg" role="status" hidden></p>
         <textarea id="svg-out" rows="6" readonly hidden aria-label="SVG-koden for skjerefila"></textarea>
         <p class="note">Fila er i millimeter og har skjerelinjene i raudt. I Beam Studio: importer fila, vel lag etter farge, og kontroller at storleiken stemmer med måla over før du skjer.</p>
@@ -714,7 +749,7 @@ dec: { nn:",", nb:",", de:",", uk:",", en:".", ar:".", ja:".", zh:"." },
 rtl: { ar:true },
 t: {
 nn: {
-kind:"Arbeidsskisse · alle mål i mm", title:"Spikkeboksen SIGURD", material:"Material", outer:"Utvendig", inner:"Innvendig", rev:"Revisjon", status:"Status", lang:"Språk",
+kind:"Design spikkeboksen din · alle mål i mm", title:"Spikkeboksen SIGURD", material:"Material", outer:"Utvendig", inner:"Innvendig", rev:"Utgangspunkt", status:"Status", lang:"Språk",
 dims:"Mål", L:"Lengd", B:"Breidd", H:"Høgd", t:"Platetjukkleik", tcommon:"Vanlege tjukkleikar (mm)",
 tHint:"Fingrar, spor, vegger og innvendige mål følgjer platetjukkleiken.",
 applies:"Lengd, breidd og høgd gjeld", outside:"utsida", inside:"innsida", lok:"Lokhøgd", f:"Fingerbreidd, ca.",
@@ -749,8 +784,8 @@ hAbout:"Om skissa",
 about:"Laga av Reidar Vik med ClaudeAI. Skissa brukar ikkje KI når ho er i bruk. Alle utrekningar skjer i nettlesaren, og berre skrifttypane blir henta frå nettet.",
 ver:"Versjon", date:"Dato", change:"Endring",
 trNote:"Tekstane på andre språk enn nynorsk er omsette av Claude og er ikkje kontrollerte av morsmålsbrukarar. Versjonshistorikken står på nynorsk.",
-hintRev:"Prøv andre mål her. Skissa går tilbake til rev. {rev} når du opnar ho på nytt.", reset:"Tilbake til rev. {rev}", copied:"Kopiert", phEqual:"like store",
-ariaDims:"Måla som tekst", ariaSvg:"SVG-koden for skjerefila", mat:"Kryssfiner {t} mm", chipDraft:"Utkast", chipTrial:"Prøvemål",
+hintRev:"Endra måla som du vil. «Tilbake til standardboksen» set alt attende til {dims} mm.", reset:"Tilbake til standardboksen", copied:"Kopiert", phEqual:"like store",
+ariaDims:"Måla som tekst", ariaSvg:"SVG-koden for skjerefila", mat:"Kryssfiner {t} mm", chipDraft:"Standard", chipTrial:"Eigne mål",
 roBase:"{h} høg, {i} innvendig", roLid:"{h} høgt, {i} innvendig",
 vFront:"Sett framanfrå", vEnd:"Sett frå enden", vTop:"Sett ovanfrå", vSection:"Snitt på langs", vPlan:"Underdelen sett ovanfrå", motif:"motiv",
 ariaAsm:"Samanstilling av spikkeboksen: {dims} mm utvendig, lok {lid} mm, underdel {base} mm",
@@ -778,7 +813,7 @@ stTrayKorts:"Den lause boksen er {dims} mm utvendig og kviler på bærelister la
 stTrayLangs:"Den lause boksen er {dims} mm utvendig og kviler på bærelister langs langsidene, {hk} mm over botnen. Det er {gap} mm opp til loket.",
 stTrayBotn:"Den lause boksen er {dims} mm utvendig og står på botnen. Det er {gap} mm opp til loket.",
 mUt:"utvendig", mInn:"innvendig",
-sumFing:" Eigne fingrar: {fw} mm med {fs} mm mellomrom, minst {fe} mm i endane.", sumPlay:" Spel i skøytane {v} mm.", sumXl:" Sliperom {v} mm.",
+sumFing:" Eigne fingrar: {fw} mm med {fs} mm mellomrom, minst {fe} mm i endane.", sumPlay:" Klaring i fingerskøytane {v} mm.", sumXl:" Sliperom {v} mm.",
 sumTabs:" Eigne tappar på kortsidene av den lause boksen: {n} stk på {a} mm med {g} mm mellomrom.",
 sumMain:"Spikkeboks, mål: lengd {L}, breidd {B}, høgd {H} ({mode}), plate {t} mm, lokhøgd {lok}, fingerbreidd ca. {f} mm, skjerebreidd {kerf} mm, plate {plate} mm.",
 sumList:" Kantlister {lw} mm breie.", sumWalls:" Skilleveggar: {nx} tverrvegger, {ny} langsvegger, høgd {hs} mm.", sumRooms:" Rom: {x} / {y}.",
@@ -792,7 +827,7 @@ dlSaved:"Skjerefila er lagra ({name}).", dlDeclined:"Nedlastinga vart avbroten. 
 dlFail:"Fila kunne ikkje lagrast her. Bruk knappen for å kopiera SVG-koden, og lim koden inn i ei tekstfil som du kallar {name}.", copyManual:"Marker koden under og kopier han.",
 guide:"Styr boksen med kantlistene", stGuide:"I underdelen er dei {w} mm breie, slik at dei styrer den lause boksen.", stLoose:"Den lause boksen ligg under kantlistene og kan gli {play} mm til kvar side.", pMl:"Kantlist lang, lok", pNl:"Kantlist kort, lok", pO:"Kantlist lang, underdel", pP:"Kantlist kort, underdel",
 tabman:"Eigne tappar på kortsidene", tn:"Tappar", ta:"Tapplengd", tg:"Mellomrom", fltn:"Talet på tappar", flta:"Tapplengda", fltg:"Mellomrommet mellom tappane", tabHint:"Tappane blir sentrerte. Det som blir att, går likt til kvar ende.", stTabs:"Kortsidene har {n} tappar på {a} mm med {g} mm mellomrom og {e} mm i kvar ende.", errTabs:"Tappane får ikkje plass på kortsida: {n} × {a} + {m} × {g} = {sum} mm, men det er plass til {max} mm når det skal stå att minst {end} mm i kvar ende. Kortsida får automatisk deling til du rettar tala.", finTabs:"Kortsidene på den lause boksen har eigne tappar. Tabellen viser tapplengd / mellomrom.",
-subFing:"Fingerskøytar", fmode:"Deling av kantane", fmAuto:"automatisk, like felt", fmOwn:"eigne mål", fw:"Fingerbreidd", fs:"Mellomrom mellom fingrane", fe:"Minste endestykke", fingHint:"Med eigne mål blir fingrane sentrerte på kvar kant, og det som blir att, går likt til kvar ende. Kantar som er for korte til éin finger, får automatisk deling.", play:"Spel i skøytane", xl:"Sliperom", fitHint:"Spel gjer hola større enn fingrane, utan å endra måla på boksen. Sliperom lèt fingrane stå litt ut, så dei kan slipast i flukt etter liming.", ref:"Kontrollfirkant (0 = ingen)", refHint:"Ein blå firkant på eige lag i skjerefila. Mål han i laserprogrammet etter import for å sjå at skalaen er rett, og slå av laget før du skjer.", flfw:"Fingerbreidda", flfs:"Mellomrommet mellom fingrane", flfe:"Minste endestykke", flplay:"Spelet i skøytane", flxl:"Sliperommet", flref:"Kontrollfirkanten", finNoteMan:"Alle fingrar er {t} mm djupe, lik platetjukkleiken. Med eigne mål viser tabellen fingerbreidd / mellomrom, og fingrane er sentrerte på kvar kant.", finFb:"Kantar som er for korte til éin finger med eigne mål, har automatisk deling.", finPlay:"Hola er {v} mm større enn fingrane i kvar skøyt.", finXl:"Fingrane står {v} mm ut og skal slipast i flukt etter liming. Kapplista viser emnemål med sliperom.",
+subFing:"Fingerskøytar", fmode:"Deling av kantane", fmAuto:"automatisk, like felt", fmOwn:"eigne mål", fw:"Fingerbreidd", fs:"Mellomrom mellom fingrane", fe:"Minste endestykke", fingHint:"Med eigne mål blir fingrane sentrerte på kvar kant, og det som blir att, går likt til kvar ende. Kantar som er for korte til éin finger, får automatisk deling.", play:"Klaring i fingerskøytane", xl:"Sliperom", fitHint:"Klaring gjer hola litt større enn fingrane, så delane glir lettare saman. Måla på boksen blir ikkje endra. 0 gjev stram passform, som er best til liming. 0,1–0,2 mm gjer det lettare å setja saman. Sliperom lèt fingrane stå litt ut, så dei kan slipast i flukt etter liming.", ref:"Kontrollfirkant (0 = ingen)", refHint:"Ein blå firkant på eige lag i skjerefila. Mål han i laserprogrammet etter import for å sjå at skalaen er rett, og slå av laget før du skjer.", flfw:"Fingerbreidda", flfs:"Mellomrommet mellom fingrane", flfe:"Minste endestykke", flplay:"Klaringa i fingerskøytane", flxl:"Sliperommet", flref:"Kontrollfirkanten", finNoteMan:"Alle fingrar er {t} mm djupe, lik platetjukkleiken. Med eigne mål viser tabellen fingerbreidd / mellomrom, og fingrane er sentrerte på kvar kant.", finFb:"Kantar som er for korte til éin finger med eigne mål, har automatisk deling.", finPlay:"Hola er {v} mm større enn fingrane i kvar skøyt.", finXl:"Fingrane står {v} mm ut og skal slipast i flukt etter liming. Kapplista viser emnemål med sliperom.",
 hGrav:"Gravering", lgText:"Tekst på loket", gText:"Gravér tekst på loket", gWl:"Ordet «spikkeboks» på", gWord:"Tekst", gF1:"Skrift", gCaps:"Store bokstavar", gName:"Namn", gF2:"Skrift på namnet", lgImg:"Bilete", gsShort:"Kortsidene", gShort:"Bilete på begge kortsidene", gUpOther:"Last opp anna bilete", gSize:"Storleik", gReset:"Bruk standardbiletet", gsLong:"Langsidene", gUp:"Last opp bilete", gLw:"Gravér på", gLw2:"begge langsidene", gLw1:"éi langside", gDel:"Fjern biletet", gsTop:"Loket", gTp:"Plass", gTpV:"til venstre for teksten", gTpH:"til høgre for teksten", lgAbout:"Om graveringa", gH1:"Tekst og bilete blir gjorde om til gråtonebilete med 10 punkt per millimeter og lagde i laget «graver» i skjerefila, før skjerelinjene. Kvitt blir ikkje gravert.", gH2:"Alt står midtstilt som standard. Bileta på kortsidene og langsidene er midtstilte på heile sida medrekna lokdelen, og blir delte i skøyten mellom lok og underdel. Pilene flyttar 1 mm om gongen; x er mot høgre og y er oppover.", gH3:"Bilete du lastar opp, blir verande i nettlesaren og blir ikkje lagra.", fSerif:"Systemskrift med seriffar", fSans:"Systemskrift utan seriffar", gDefault:"Standardbilete: oreknoppar", gFile:"Opplasta: {n}", gNone:"Ingen bilete", gBad:"Biletet kunne ikkje lesast, eller det er heilt kvitt.", phName:"til dømes Sigurd", stGravTop:"Teksten på loket blir {w} × {h} mm.", stGravTopImg:"Biletet på loket blir {w} × {h} mm.", stGravShort:"Biletet på kortsidene blir {w} × {h} mm: {l} mm på loket og {b} mm på underdelen.", stGravLong:"Biletet på langsidene blir {w} × {h} mm: {l} mm på loket og {b} mm på underdelen.", stGravNone:"Ingen gravering er vald.",
 gResetAll:"Tilbake til standard", gsBot:"Undersida", gTsz:"Tekststorleik", gMvT:"Flytt teksten (mm)", gMvI:"Flytt biletet (mm)", gMvL:"Flytt bumerket (mm)", gMid:"Midtstill", gsTopImg:"Bilete på loket", gsShortTxt:"Tekst på kortsidene", gBot:"Tekst på undersida", gsLogo:"Bumerke på undersida", gResetLogo:"Bruk Gerhardson-bumerket", gNameHint:"Namnet kan skrivast med alle bokstavtypar, til dømes latinske, kyrilliske, arabiske, japanske og kinesiske. Har skrifta ikkje ein bokstav, blir han skriven med ei skrift som har han.", ov:"Kortsidene over kanten", rr:"Avrunding øvst", vBottom:"Undersida, sett nedanfrå", gLogoDef:"Standard: Gerhardson-bumerket", scLatn:"latinske", scCyrl:"kyrilliske", scArab:"arabiske", scCjk:"japanske og kinesiske", snLatn:"latin", snCyrl:"kyrillisk", snArab:"arabisk", scAll:"alle skriftsystem", gFb:"«{f}» har ikkje {s} bokstavar. Dei blir skrivne med ei anna skrift.", stGItem:"{what} {w} × {h} mm", stGFace:"{face}: {list}{seam}.", stGSeam:", {l} mm på loket og {b} mm på underdelen", stGClip:"{face}: noko går utanfor sida og blir ikkje gravert.", gf_top:"Loket", gf_short:"Kortsidene", gf_long:"Langsidene", gf_bottom:"Undersida", gwImg:"bilete", gwText:"tekst", gwLogo:"bumerke", stOv:"Kortsidene går {ov} mm over kanten, med {r} mm avrunding øvst.",
 mach:"Lasermaskin", machOwn:"eige arbeidsflate",
@@ -801,13 +836,14 @@ gOutl:"Omriss som eige lag", gH6:"Skjerefila får to lag for all tekst og alle b
 plate:"Materiale og plate", plHint:"Platene Gerhardson AS skjer i. Utlegget brukar den minste av plata og arbeidsflata. Vel eige materiale om du skjer sjølv på anna plate.", plBirch:"Bjørkefiner", plPoplar:"Poppelfiner", plOwn:"eige materiale (heile arbeidsflata)", matBirch:"Bjørkefiner {t} mm", matPoplar:"Poppelfiner {t} mm", tbPris:"Pris", hPris:"Pris og bestilling", glue:"Ta med limporsjon (10 ml)", prOpp:"Oppstart, handsaming og pakking", prMat:"Materiale: {n} × {plate}", prLaser:"Laserskjering og gravering, ca. {min} min", prBeslag:"To hengsler og éin lås med skruer", prLim:"Limporsjon", prPack:"Eske og fyll", prSum:"Sum", prFrakt:"Frakt i Noreg (Norgespakke liten)", prMva:"Meirverdiavgift {p} %", prTot:"Totalt", prNoMva:"Gerhardson AS er ikkje registrert i meirverdiavgiftsregisteret, så prisen er utan meirverdiavgift.", prOwn:"Vel ei av platene til Gerhardson AS under «Materiale og plate» for å få prisoverslag. Med eige materiale kan du lasta ned skjerefilene og skjera sjølv.", prBig:"Delane får ikkje plass på plata. Vel ei større plate eller gjer boksen mindre.", prNote:"Prisen er eit overslag. Endeleg pris står i stadfestinga frå Gerhardson AS, og du betaler først når du har fått ho.", prShip:"Boksen blir send flatpakka med to hengsler, lås og skruer.", prShipLim:"Ein liten flaske trelim ligg ved.", prAsm:"Lim fingerskøytane og set saman underdelen og lokket. Når limet har tørka, slip du kantane og skrur på hengslene og låsen.", prCa:"ca. {v}",
 btnOrder:"Bestill boksen", oNoPrice:"Vel ei plate frå prislista for å bestilla.", oTitle:"Bestilling", oIntro:"Fyll inn opplysningane dine. Gerhardson AS stadfestar endeleg pris og leveringstid før du betaler med Vipps. Førebels sender vi berre i Noreg.", oEmail:"E-post", oPhone:"Telefon", oAddr:"Adresse", oZip:"Postnummer", oCity:"Stad", oMsg:"Melding (valfritt)", oAccept:"Eg forstår at prisen er eit overslag, og at bestillinga først er bindande når eg har godkjent stadfestinga frå Gerhardson AS.", oSend:"Send bestillinga", oCancel:"Avbryt", oDone:"Takk for bestillinga!", oStep1:"Last ned bestillingspakka (PDF og skjerefiler i éi zip-fil).", oStep2:"Opna e-posten og legg ved fila.", oDl:"Last ned bestillingspakka", oDlCopy:"Last ned kopi av bestillinga", oMail:"Opna e-post til Gerhardson AS", oCopy:"Kopier bestillingsteksten", oClose:"Lukk", oSummary:"{dims} mm, {plate}. Pris ca. {pris}.", oSending:"Lagar bestillinga …", oReq:"Fyll inn: {f}.", oEmailBad:"Sjekk e-postadressa.", oAcceptReq:"Kryss av for at du har lese vilkåret.", oNum:"Ordrenummer: {n}", oSent:"Bestillinga er send til Gerhardson AS. Du får ei stadfesting med endeleg pris og betalingsførespurnad på e-post.", oManual:"Bestillingspakka er klar. Send ho til {mail} slik:", oFail:"Klarte ikkje å senda bestillinga automatisk.", oBuildFail:"Klarte ikkje å laga bestillinga. Prøv igjen.",
 pdfGWord:"Tekst på loket: {v}", pdfGName:"Namn på loket: {v}", pdfGShort:"Tekst på kortsidene: {v}", pdfGBottom:"Tekst på undersida: {v}", pdfImgLong:"Eige bilete på langsidene.", pdfImgTop:"Eige bilete på loket.", pdfImgShort:"Eige bilete på kortsidene.", pdfImgBottom:"Eige bilete på undersida.", pdfDims:"Utvendige mål {dims} mm, lokhøgd {lok} mm.", pdfPlate:"Plate: {v} ({n} stk.)", pdfCustomer:"Kunde", pdfMsg:"Melding", pdfBox:"Boksen", pdfPrice:"Prisoverslag", pdfNext:"Vidare gang", pdfGlue:"Limporsjon: {v}", pdfYes:"ja", pdfNo:"nei", pdfEmail:"E-post: {v}", pdfPhone:"Telefon: {v}", pdfPage:"{nr} · side {i} av {n}", pdfNext1:"Gerhardson AS går gjennom bestillinga og sender ei stadfesting med endeleg pris og leveringstid til e-postadressa di.", pdfNext2:"Du betaler med Vipps etter at du har godkjent stadfestinga. Boksen blir skoren og send etter at betalinga er motteken.",
+revStd:"Standardboksen", btnSave:"Lagra design", btnOpen:"Opna design", designHint:"Lagra designet som fil og opna det igjen seinare. Ei bestillingsfil (bestilling-….json) kan òg opnast.", openOk:"Designet er opna.", openBad:"Fila kunne ikkje lesast. Vel ei .json-fil frå Spikkeboksen.", btnKerf:"Last ned prøvebit (SVG)", kerfHint:"Skjer prøvebiten i same plate før du skjer boksen. Stikk ein bit av plata ned i spora på kammen: talet under sporet der biten sit fast utan å vera for trong, er skjerebreidda du skal skriva inn. Firkanten er 20 × 20 mm utan kompensasjon, så skjerebreidda er 20 minus det du måler. Fingerprøva viser korleis skøytane passar med innstillingane dine.", kerfComb:"Skjerebreidd i mm, plate {t} mm", kerfFinger:"Fingerprøve: skjerebreidd {k} mm, klaring {p} mm", h3d:"Boksen i 3D", cap3d:"Dra med musa eller fingeren for å snu boksen. Piltastane verkar òg når biletet er valt. Innreiing og kantlister er ikkje med i 3D-visinga.", b3dOpen:"Opna loket", b3dClose:"Lukk loket", b3dReset:"Tilbakestill visinga", aria3d:"Tredimensjonal vising av boksen", btnTpl:"Mal til utskrift 1:1 (PDF)", tplHint:"Malen er for deg som vil saga ut delane for hand: skriv ut på A4 i full storleik, teip arka saman og lim malen på plata.", tplTitle:"Mal i målestokk 1:1", tplI1:"Skriv ut alle sidene på A4 med «Faktisk storleik» eller 100 %. Slå av «Tilpass til side».", tplI2:"Mål streken merkt 50 mm øvst på kvart ark. Han skal vera nøyaktig 50 mm lang.", tplI3:"Klipp av margen langs den stipla lina på venstre og øvre kant av arka, unntatt første kolonne og første rad. Legg arket over det grå feltet på naboarket så linene møtest, og teip. Rutene under viser kvar kvart ark høyrer til.", tplI4:"Lim malen på plata med limstift eller spraylim. Sag langs dei heiltrekte linene. Dei grå linene er graveringa, som du kan skjera eller brenna inn. Bor eit hol i kvar ende av langhola før du sagar dei ut.", tplI5:"Bokstaven på kvar del er den same som i delelista og i monteringsrettleiinga.", tplSheet:"Plate {i}: {n} ark, {c} i breidda og {r} i høgda", tplMaking:"Lagar malen …", btnGuide:"Monteringsrettleiing (PDF)", guideMaking:"Lagar rettleiinga …", gTitle:"Monteringsrettleiing", gIntro:"Slik set du saman spikkeboksen. Rekn med om lag ein time arbeid og eitt døgn tørketid.", gInPack:"I pakka", gPart:"{n} × {id} – {name} ({w} × {h} mm)", gHw:"2 hengsler, 1 lås og skruer", gGlueItem:"1 liten flaske trelim (10 ml)", gTools:"Du treng", gToolsTxt:"Trelim, maskeringsteip eller små tvinger, ein fuktig klut, sandpapir (korn 120 og 180), ein liten skrujern og eit bor på 1,5 mm eller ein tynn spiker til forboring.", gSteps:"Steg for steg", gS1:"Legg fram delane og kontroller dei mot lista. Bokstaven på kvar del står i teikninga under.", gS2:"Set boksen saman utan lim først, så du ser korleis fingrane passar. Er det for trongt, slip lett på sidene av fingrane.", gS3:"Lim underdelen: botnen (F), langsidene (D) og kortsidene (E). Smør lite lim på fingrane, set delane saman og hald dei med teip eller tvinger. Mål diagonalane, dei skal vera like lange. Tørk av limsøl med ein fuktig klut.", gS4:"Lim loket på same måten: lokplata (A), langsidene (B) og kortsidene (C).", gSWalls:"Set inn skilleveggane før kantlistene. Der veggane kryssar, grip dei i kvarandre. Lim dei i botnen og mot sidene.", gSList:"Lim kantlistene på innsida langs kanten av underdelen og loket, i flukt med kanten.", gSTray:"Lim den lause boksen saman for seg: botnen (J), langsidene (K) og kortsidene (L).", gSDry:"La limet tørka minst ein time før du held fram, og helst eitt døgn før du slipar.", gSSand:"Slip fingrane i flukt med sidene, først med korn 120 og så med 180. Slip langs fiberretninga.", gSHw:"Legg loket på underdelen. Skru hengslene fast bak og låsen framme. Forbor med 1,5 mm, og bruk skruar som ikkje er lengre enn 10 mm.", gSFin:"Vil du, kan du behandla boksen med olje eller matt lakk.", gEnd:"Lukke til med spikkinga! Har du spørsmål, kan du senda e-post til {mail}.",
 grip:"Gripespor i kortsidene", stGrip:"Kortsidene har eit gripespor på {dims} mm.", stNoGrip:"Det er ikkje plass til gripespor. Den lause boksen må vera minst {min} mm høg.",
 kappSum:"{n} delar i {t} mm kryssfiner. Samla emneareal {a} m², utan sagsnitt og svinn.",
 finNote:"Alle fingrar er {t} mm djupe, lik platetjukkleiken. Kvar kant er delt i eit oddetal like felt, så fingrane blir symmetriske.",
 uMm:" mm", none:"ingen", eL:"Langs lengda", eB:"Langs breidda", eHb:"Hjørne underdel", eHl:"Hjørne lok", eTL:"Laus boks, lengd", eTB:"Laus boks, breidd", eTH:"Laus boks, hjørne"
 },
 nb: {
-kind:"Arbeidsskisse · alle mål i mm", title:"Spikkeboksen SIGURD", material:"Materiale", outer:"Utvendig", inner:"Innvendig", rev:"Revisjon", status:"Status", lang:"Språk",
+kind:"Design spikkeboksen din · alle mål i mm", title:"Spikkeboksen SIGURD", material:"Materiale", outer:"Utvendig", inner:"Innvendig", rev:"Utgangspunkt", status:"Status", lang:"Språk",
 dims:"Mål", L:"Lengde", B:"Bredde", H:"Høyde", t:"Platetykkelse", tcommon:"Vanlige tykkelser (mm)",
 tHint:"Fingre, spor, vegger og innvendige mål følger platetykkelsen.",
 applies:"Lengde, bredde og høyde gjelder", outside:"utsiden", inside:"innsiden", lok:"Lokkhøyde", f:"Fingerbredde, ca.",
@@ -842,8 +878,8 @@ hAbout:"Om skissen",
 about:"Laget av Reidar Vik med ClaudeAI. Skissen bruker ikke KI når den er i bruk. Alle utregninger skjer i nettleseren, og bare skrifttypene blir hentet fra nettet.",
 ver:"Versjon", date:"Dato", change:"Endring",
 trNote:"Tekstene på andre språk enn nynorsk er oversatt av Claude og er ikke kontrollert av morsmålsbrukere. Versjonshistorikken står på nynorsk.",
-hintRev:"Prøv andre mål her. Skissen går tilbake til rev. {rev} når du åpner den på nytt.", reset:"Tilbake til rev. {rev}", copied:"Kopiert", phEqual:"like store",
-ariaDims:"Målene som tekst", ariaSvg:"SVG-koden for skjærefilen", mat:"Kryssfiner {t} mm", chipDraft:"Utkast", chipTrial:"Prøvemål",
+hintRev:"Endre målene som du vil. «Tilbake til standardboksen» setter alt tilbake til {dims} mm.", reset:"Tilbake til standardboksen", copied:"Kopiert", phEqual:"like store",
+ariaDims:"Målene som tekst", ariaSvg:"SVG-koden for skjærefilen", mat:"Kryssfiner {t} mm", chipDraft:"Standard", chipTrial:"Egne mål",
 roBase:"{h} høy, {i} innvendig", roLid:"{h} høyt, {i} innvendig",
 vFront:"Sett forfra", vEnd:"Sett fra enden", vTop:"Sett ovenfra", vSection:"Snitt på langs", vPlan:"Underdelen sett ovenfra", motif:"motiv",
 ariaAsm:"Sammenstilling av spikkeboksen: {dims} mm utvendig, lokk {lid} mm, underdel {base} mm",
@@ -879,7 +915,7 @@ dlSaved:"Skjærefilen er lagret ({name}).", dlDeclined:"Nedlastingen ble avbrutt
 dlFail:"Filen kunne ikke lagres her. Bruk knappen for å kopiere SVG-koden, og lim koden inn i en tekstfil som du kaller {name}.", copyManual:"Marker koden under og kopier den.",
 guide:"Styr boksen med kantlistene", stGuide:"I underdelen er de {w} mm brede, slik at de styrer den løse boksen.", stLoose:"Den løse boksen ligger under kantlistene og kan gli {play} mm til hver side.", pMl:"Kantlist lang, lokk", pNl:"Kantlist kort, lokk", pO:"Kantlist lang, underdel", pP:"Kantlist kort, underdel",
 tabman:"Egne tapper på kortsidene", tn:"Tapper", ta:"Tapplengde", tg:"Mellomrom", fltn:"Antall tapper", flta:"Tapplengden", fltg:"Mellomrommet mellom tappene", tabHint:"Tappene blir sentrert. Det som blir til overs, fordeles likt på hver ende.", stTabs:"Kortsidene har {n} tapper på {a} mm med {g} mm mellomrom og {e} mm i hver ende.", errTabs:"Tappene får ikke plass på kortsiden: {n} × {a} + {m} × {g} = {sum} mm, men det er plass til {max} mm når det skal stå igjen minst {end} mm i hver ende. Kortsiden får automatisk deling til du retter tallene.", finTabs:"Kortsidene på den løse boksen har egne tapper. Tabellen viser tapplengde / mellomrom.",
-subFing:"Fingerskjøter", fmode:"Inndeling av kantene", fmAuto:"automatisk, like felt", fmOwn:"egne mål", fw:"Fingerbredde", fs:"Mellomrom mellom fingrene", fe:"Minste endestykke", fingHint:"Med egne mål blir fingrene sentrert på hver kant, og det som blir til overs, fordeles likt på hver ende. Kanter som er for korte til én finger, får automatisk inndeling.", play:"Klaring i skjøtene", xl:"Sliperom", fitHint:"Klaring gjør hullene større enn fingrene, uten å endre målene på boksen. Sliperom lar fingrene stå litt ut, så de kan slipes i flukt etter liming.", ref:"Kontrollfirkant (0 = ingen)", refHint:"En blå firkant på eget lag i skjærefilen. Mål den i laserprogrammet etter import for å se at skalaen er riktig, og slå av laget før du skjærer.", flfw:"Fingerbredden", flfs:"Mellomrommet mellom fingrene", flfe:"Minste endestykke", flplay:"Klaringen i skjøtene", flxl:"Sliperommet", flref:"Kontrollfirkanten", finNoteMan:"Alle fingre er {t} mm dype, lik platetykkelsen. Med egne mål viser tabellen fingerbredde / mellomrom, og fingrene er sentrert på hver kant.", finFb:"Kanter som er for korte til én finger med egne mål, har automatisk inndeling.", finPlay:"Hullene er {v} mm større enn fingrene i hver skjøt.", finXl:"Fingrene står {v} mm ut og skal slipes i flukt etter liming. Kappelisten viser emnemål med sliperom.",
+subFing:"Fingerskjøter", fmode:"Inndeling av kantene", fmAuto:"automatisk, like felt", fmOwn:"egne mål", fw:"Fingerbredde", fs:"Mellomrom mellom fingrene", fe:"Minste endestykke", fingHint:"Med egne mål blir fingrene sentrert på hver kant, og det som blir til overs, fordeles likt på hver ende. Kanter som er for korte til én finger, får automatisk inndeling.", play:"Klaring i fingerskjøtene", xl:"Sliperom", fitHint:"Klaring gjør hullene litt større enn fingrene, så delene glir lettere sammen. Målene på boksen endres ikke. 0 gir stram passform, som er best til liming. 0,1–0,2 mm gjør det lettere å sette sammen. Sliperom lar fingrene stå litt ut, så de kan slipes i flukt etter liming.", ref:"Kontrollfirkant (0 = ingen)", refHint:"En blå firkant på eget lag i skjærefilen. Mål den i laserprogrammet etter import for å se at skalaen er riktig, og slå av laget før du skjærer.", flfw:"Fingerbredden", flfs:"Mellomrommet mellom fingrene", flfe:"Minste endestykke", flplay:"Klaringen i fingerskjøtene", flxl:"Sliperommet", flref:"Kontrollfirkanten", finNoteMan:"Alle fingre er {t} mm dype, lik platetykkelsen. Med egne mål viser tabellen fingerbredde / mellomrom, og fingrene er sentrert på hver kant.", finFb:"Kanter som er for korte til én finger med egne mål, har automatisk inndeling.", finPlay:"Hullene er {v} mm større enn fingrene i hver skjøt.", finXl:"Fingrene står {v} mm ut og skal slipes i flukt etter liming. Kappelisten viser emnemål med sliperom.",
 hGrav:"Gravering", lgText:"Tekst på lokket", gText:"Graver tekst på lokket", gWl:"Ordet «spikkeboks» på", gWord:"Tekst", gF1:"Skrift", gCaps:"Store bokstaver", gName:"Navn", gF2:"Skrift på navnet", lgImg:"Bilder", gsShort:"Kortsidene", gShort:"Bilde på begge kortsidene", gUpOther:"Last opp et annet bilde", gSize:"Størrelse", gReset:"Bruk standardbildet", gsLong:"Langsidene", gUp:"Last opp bilde", gLw:"Graver på", gLw2:"begge langsidene", gLw1:"én langside", gDel:"Fjern bildet", gsTop:"Lokket", gTp:"Plassering", gTpV:"til venstre for teksten", gTpH:"til høyre for teksten", lgAbout:"Om graveringen", gH1:"Tekst og bilder gjøres om til gråtonebilder med 10 punkter per millimeter og legges i laget «graver» i skjærefilen, før skjærelinjene. Hvitt blir ikke gravert.", gH2:"Alt står midtstilt som standard. Bildene på kortsidene og langsidene midtstilles på hele siden medregnet lokkdelen, og deles i skjøten mellom lokk og underdel. Pilene flytter 1 mm om gangen; x er mot høyre og y er oppover.", gH3:"Bilder du laster opp, blir værende i nettleseren og lagres ikke.", fSerif:"Systemskrift med seriffer", fSans:"Systemskrift uten seriffer", gDefault:"Standardbilde: orekongler", gFile:"Lastet opp: {n}", gNone:"Ingen bilder", gBad:"Bildet kunne ikke leses, eller det er helt hvitt.", phName:"for eksempel Sigurd", stGravTop:"Teksten på lokket blir {w} × {h} mm.", stGravTopImg:"Bildet på lokket blir {w} × {h} mm.", stGravShort:"Bildet på kortsidene blir {w} × {h} mm: {l} mm på lokket og {b} mm på underdelen.", stGravLong:"Bildet på langsidene blir {w} × {h} mm: {l} mm på lokket og {b} mm på underdelen.", stGravNone:"Ingen gravering er valgt.",
 gResetAll:"Tilbake til standard", gsBot:"Undersiden", gTsz:"Tekststørrelse", gMvT:"Flytt teksten (mm)", gMvI:"Flytt bildet (mm)", gMvL:"Flytt bumerket (mm)", gMid:"Midtstill", gsTopImg:"Bilde på lokket", gsShortTxt:"Tekst på kortsidene", gBot:"Tekst på undersiden", gsLogo:"Bumerke på undersiden", gResetLogo:"Bruk Gerhardson-bumerket", gNameHint:"Navnet kan skrives med alle bokstavtyper, for eksempel latinske, kyrilliske, arabiske, japanske og kinesiske. Mangler skriften en bokstav, skrives den med en skrift som har den.", ov:"Kortsidene over kanten", rr:"Avrunding øverst", vBottom:"Undersiden, sett nedenfra", gLogoDef:"Standard: Gerhardson-bumerket", scLatn:"latinske", scCyrl:"kyrilliske", scArab:"arabiske", scCjk:"japanske og kinesiske", snLatn:"latin", snCyrl:"kyrillisk", snArab:"arabisk", scAll:"alle skriftsystemer", gFb:"«{f}» har ikke {s} bokstaver. De skrives med en annen skrift.", stGItem:"{what} {w} × {h} mm", stGFace:"{face}: {list}{seam}.", stGSeam:", {l} mm på lokket og {b} mm på underdelen", stGClip:"{face}: noe går utenfor siden og blir ikke gravert.", gf_top:"Lokket", gf_short:"Kortsidene", gf_long:"Langsidene", gf_bottom:"Undersiden", gwImg:"bilde", gwText:"tekst", gwLogo:"bumerke", stOv:"Kortsidene går {ov} mm over kanten, med {r} mm avrunding øverst.",
 mach:"Lasermaskin", machOwn:"egen arbeidsflate",
@@ -888,13 +924,14 @@ gOutl:"Omriss som eget lag", gH6:"Skjærefilen får to lag for all tekst og alle
 plate:"Materiale og plate", plHint:"Platene Gerhardson AS skjærer i. Utlegget bruker den minste av platen og arbeidsflaten. Velg eget materiale hvis du skjærer selv på en annen plate.", plBirch:"Bjørkefiner", plPoplar:"Poppelfiner", plOwn:"eget materiale (hele arbeidsflaten)", matBirch:"Bjørkefiner {t} mm", matPoplar:"Poppelfiner {t} mm", tbPris:"Pris", hPris:"Pris og bestilling", glue:"Ta med limporsjon (10 ml)", prOpp:"Oppstart, behandling og pakking", prMat:"Materiale: {n} × {plate}", prLaser:"Laserskjæring og gravering, ca. {min} min", prBeslag:"To hengsler og én lås med skruer", prLim:"Limporsjon", prPack:"Eske og fyll", prSum:"Sum", prFrakt:"Frakt i Norge (Norgespakke liten)", prMva:"Merverdiavgift {p} %", prTot:"Totalt", prNoMva:"Gerhardson AS er ikke registrert i merverdiavgiftsregisteret, så prisen er uten merverdiavgift.", prOwn:"Velg en av platene til Gerhardson AS under «Materiale og plate» for å få prisoverslag. Med eget materiale kan du laste ned skjærefilene og skjære selv.", prBig:"Delene får ikke plass på platen. Velg en større plate eller gjør boksen mindre.", prNote:"Prisen er et overslag. Endelig pris står i bekreftelsen fra Gerhardson AS, og du betaler først når du har fått den.", prShip:"Boksen sendes flatpakket med to hengsler, lås og skruer.", prShipLim:"En liten flaske trelim ligger ved.", prAsm:"Lim fingerskjøtene og sett sammen underdelen og lokket. Når limet har tørket, sliper du kantene og skrur på hengslene og låsen.", prCa:"ca. {v}",
 btnOrder:"Bestill boksen", oNoPrice:"Velg en plate fra prislisten for å bestille.", oTitle:"Bestilling", oIntro:"Fyll inn opplysningene dine. Gerhardson AS bekrefter endelig pris og leveringstid før du betaler med Vipps. Foreløpig sender vi bare i Norge.", oEmail:"E-post", oPhone:"Telefon", oAddr:"Adresse", oZip:"Postnummer", oCity:"Sted", oMsg:"Melding (valgfritt)", oAccept:"Jeg forstår at prisen er et overslag, og at bestillingen først er bindende når jeg har godkjent bekreftelsen fra Gerhardson AS.", oSend:"Send bestillingen", oCancel:"Avbryt", oDone:"Takk for bestillingen!", oStep1:"Last ned bestillingspakken (PDF og skjærefiler i én zip-fil).", oStep2:"Åpne e-posten og legg ved filen.", oDl:"Last ned bestillingspakken", oDlCopy:"Last ned kopi av bestillingen", oMail:"Åpne e-post til Gerhardson AS", oCopy:"Kopier bestillingsteksten", oClose:"Lukk", oSummary:"{dims} mm, {plate}. Pris ca. {pris}.", oSending:"Lager bestillingen …", oReq:"Fyll inn: {f}.", oEmailBad:"Sjekk e-postadressen.", oAcceptReq:"Kryss av for at du har lest vilkåret.", oNum:"Ordrenummer: {n}", oSent:"Bestillingen er sendt til Gerhardson AS. Du får en bekreftelse med endelig pris og betalingsforespørsel på e-post.", oManual:"Bestillingspakken er klar. Send den til {mail} slik:", oFail:"Klarte ikke å sende bestillingen automatisk.", oBuildFail:"Klarte ikke å lage bestillingen. Prøv igjen.",
 pdfGWord:"Tekst på lokket: {v}", pdfGName:"Navn på lokket: {v}", pdfGShort:"Tekst på kortsidene: {v}", pdfGBottom:"Tekst på undersiden: {v}", pdfImgLong:"Eget bilde på langsidene.", pdfImgTop:"Eget bilde på lokket.", pdfImgShort:"Eget bilde på kortsidene.", pdfImgBottom:"Eget bilde på undersiden.", pdfDims:"Utvendige mål {dims} mm, lokkhøyde {lok} mm.", pdfPlate:"Plate: {v} ({n} stk.)", pdfCustomer:"Kunde", pdfMsg:"Melding", pdfBox:"Boksen", pdfPrice:"Prisoverslag", pdfNext:"Videre gang", pdfGlue:"Limporsjon: {v}", pdfYes:"ja", pdfNo:"nei", pdfEmail:"E-post: {v}", pdfPhone:"Telefon: {v}", pdfPage:"{nr} · side {i} av {n}", pdfNext1:"Gerhardson AS går gjennom bestillingen og sender en bekreftelse med endelig pris og leveringstid til e-postadressen din.", pdfNext2:"Du betaler med Vipps etter at du har godkjent bekreftelsen. Boksen skjæres og sendes etter at betalingen er mottatt.",
+revStd:"Standardboksen", btnSave:"Lagre design", btnOpen:"Åpne design", designHint:"Lagre designet som fil og åpne det igjen senere. En bestillingsfil (bestilling-….json) kan også åpnes.", openOk:"Designet er åpnet.", openBad:"Filen kunne ikke leses. Velg en .json-fil fra Spikkeboksen.", btnKerf:"Last ned prøvebit (SVG)", kerfHint:"Skjær prøvebiten i samme plate før du skjærer boksen. Stikk en bit av platen ned i sporene på kammen: tallet under sporet der biten sitter fast uten å være for trang, er skjærebredden du skal skrive inn. Firkanten er 20 × 20 mm uten kompensasjon, så skjærebredden er 20 minus det du måler. Fingerprøven viser hvordan skjøtene passer med innstillingene dine.", kerfComb:"Skjærebredde i mm, plate {t} mm", kerfFinger:"Fingerprøve: skjærebredde {k} mm, klaring {p} mm", h3d:"Boksen i 3D", cap3d:"Dra med musen eller fingeren for å snu boksen. Piltastene virker også når bildet er valgt. Innredning og kantlister er ikke med i 3D-visningen.", b3dOpen:"Åpne lokket", b3dClose:"Lukk lokket", b3dReset:"Tilbakestill visningen", aria3d:"Tredimensjonal visning av boksen", btnTpl:"Mal til utskrift 1:1 (PDF)", tplHint:"Malen er for deg som vil sage ut delene for hånd: skriv ut på A4 i full størrelse, teip arkene sammen og lim malen på platen.", tplTitle:"Mal i målestokk 1:1", tplI1:"Skriv ut alle sidene på A4 med «Faktisk størrelse» eller 100 %. Slå av «Tilpass til side».", tplI2:"Mål streken merket 50 mm øverst på hvert ark. Den skal være nøyaktig 50 mm lang.", tplI3:"Klipp av margen langs den stiplede linjen på venstre og øvre kant av arkene, unntatt første kolonne og første rad. Legg arket over det grå feltet på naboarket så linjene møtes, og teip. Rutene under viser hvor hvert ark hører til.", tplI4:"Lim malen på platen med limstift eller spraylim. Sag langs de heltrukne linjene. De grå linjene er graveringen, som du kan skjære eller brenne inn. Bor et hull i hver ende av langhullene før du sager dem ut.", tplI5:"Bokstaven på hver del er den samme som i delelisten og i monteringsveiledningen.", tplSheet:"Plate {i}: {n} ark, {c} i bredden og {r} i høyden", tplMaking:"Lager malen …", btnGuide:"Monteringsveiledning (PDF)", guideMaking:"Lager veiledningen …", gTitle:"Monteringsveiledning", gIntro:"Slik setter du sammen spikkeboksen. Regn med omtrent en time arbeid og ett døgn tørketid.", gInPack:"I pakken", gPart:"{n} × {id} – {name} ({w} × {h} mm)", gHw:"2 hengsler, 1 lås og skruer", gGlueItem:"1 liten flaske trelim (10 ml)", gTools:"Du trenger", gToolsTxt:"Trelim, maskeringsteip eller små tvinger, en fuktig klut, sandpapir (korn 120 og 180), et lite skrujern og et bor på 1,5 mm eller en tynn spiker til forboring.", gSteps:"Steg for steg", gS1:"Legg frem delene og kontroller dem mot listen. Bokstaven på hver del står i tegningen under.", gS2:"Sett boksen sammen uten lim først, så du ser hvordan fingrene passer. Er det for trangt, slip lett på sidene av fingrene.", gS3:"Lim underdelen: bunnen (F), langsidene (D) og kortsidene (E). Smør lite lim på fingrene, sett delene sammen og hold dem med teip eller tvinger. Mål diagonalene, de skal være like lange. Tørk av limsøl med en fuktig klut.", gS4:"Lim lokket på samme måte: lokkplaten (A), langsidene (B) og kortsidene (C).", gSWalls:"Sett inn skilleveggene før kantlistene. Der veggene krysser, griper de i hverandre. Lim dem i bunnen og mot sidene.", gSList:"Lim kantlistene på innsiden langs kanten av underdelen og lokket, i flukt med kanten.", gSTray:"Lim den løse boksen sammen for seg: bunnen (J), langsidene (K) og kortsidene (L).", gSDry:"La limet tørke minst en time før du fortsetter, og helst ett døgn før du sliper.", gSSand:"Slip fingrene i flukt med sidene, først med korn 120 og så med 180. Slip langs fiberretningen.", gSHw:"Legg lokket på underdelen. Skru hengslene fast bak og låsen foran. Forbor med 1,5 mm, og bruk skruer som ikke er lengre enn 10 mm.", gSFin:"Vil du, kan du behandle boksen med olje eller matt lakk.", gEnd:"Lykke til med spikkingen! Har du spørsmål, kan du sende e-post til {mail}.",
 grip:"Gripespor i kortsidene", stGrip:"Kortsidene har et gripespor på {dims} mm.", stNoGrip:"Det er ikke plass til gripespor. Den løse boksen må være minst {min} mm høy.",
 kappSum:"{n} deler i {t} mm kryssfiner. Samlet emneareal {a} m², uten sagsnitt og svinn.",
 finNote:"Alle fingre er {t} mm dype, lik platetykkelsen. Hver kant er delt i et oddetall like felt, så fingrene blir symmetriske.",
 none:"ingen", eL:"Langs lengden", eB:"Langs bredden", eHb:"Hjørne underdel", eHl:"Hjørne lokk", eTL:"Løs boks, lengde", eTB:"Løs boks, bredde", eTH:"Løs boks, hjørne"
 },
 en: {
-kind:"Working sketch · all dimensions in mm", title:"Whittling Box SIGURD", material:"Material", outer:"Outside", inner:"Inside", rev:"Revision", status:"Status", lang:"Language",
+kind:"Design your whittling box · all dimensions in mm", title:"Whittling Box SIGURD", material:"Material", outer:"Outside", inner:"Inside", rev:"Starting point", status:"Status", lang:"Language",
 dims:"Dimensions", L:"Length", B:"Width", H:"Height", t:"Sheet thickness", tcommon:"Common thicknesses (mm)",
 tHint:"Fingers, slots, dividers and inside dimensions follow the sheet thickness.",
 applies:"Length, width and height apply to", outside:"the outside", inside:"the inside", lok:"Lid height", f:"Finger width, approx.",
@@ -929,8 +966,8 @@ hAbout:"About the sketch",
 about:"Made by Reidar Vik with ClaudeAI. The sketch does not use AI when in use. All calculations happen in the browser, and only the fonts are fetched from the internet.",
 ver:"Version", date:"Date", change:"Change",
 trNote:"The texts in languages other than Nynorsk were translated by Claude and have not been checked by native speakers. The version history is in Nynorsk.",
-hintRev:"Try other dimensions here. The sketch returns to rev. {rev} when you open it again.", reset:"Back to rev. {rev}", copied:"Copied", phEqual:"equal size",
-ariaDims:"The dimensions as text", ariaSvg:"SVG code for the cut file", mat:"Plywood {t} mm", chipDraft:"Draft", chipTrial:"Trial dimensions",
+hintRev:"Change the dimensions as you like. “Back to the standard box” resets everything to {dims} mm.", reset:"Back to the standard box", copied:"Copied", phEqual:"equal size",
+ariaDims:"The dimensions as text", ariaSvg:"SVG code for the cut file", mat:"Plywood {t} mm", chipDraft:"Standard", chipTrial:"Own dimensions",
 roBase:"{h} high, {i} inside", roLid:"{h} high, {i} inside",
 vFront:"Front view", vEnd:"End view", vTop:"Top view", vSection:"Lengthwise section", vPlan:"Base seen from above", motif:"motif",
 ariaAsm:"Assembly of the whittling box: {dims} mm outside, lid {lid} mm, base {base} mm",
@@ -965,7 +1002,7 @@ dlSaved:"The cut file is saved ({name}).", dlDeclined:"The download was cancelle
 dlFail:"The file could not be saved here. Use the button to copy the SVG code, and paste the code into a text file named {name}.", copyManual:"Select the code below and copy it.",
 guide:"Guide the tray with the rim strips", stGuide:"In the base they are {w} mm wide, so that they guide the loose tray.", stLoose:"The loose tray sits below the rim strips and can slide {play} mm to each side.", pMl:"Rim strip, long, lid", pNl:"Rim strip, short, lid", pO:"Rim strip, long, base", pP:"Rim strip, short, base",
 tabman:"Custom tabs on the short sides", tn:"Tabs", ta:"Tab length", tg:"Gap", fltn:"The number of tabs", flta:"The tab length", fltg:"The gap between tabs", tabHint:"The tabs are centred. What is left over is shared equally between the two ends.", stTabs:"The short sides have {n} tabs of {a} mm with {g} mm gaps and {e} mm at each end.", errTabs:"The tabs do not fit on the short side: {n} × {a} + {m} × {g} = {sum} mm, but there is room for {max} mm when at least {end} mm must be left at each end. The short side uses automatic division until you correct the numbers.", finTabs:"The short sides of the loose tray have custom tabs. The table shows tab length / gap.",
-subFing:"Finger joints", fmode:"Edge division", fmAuto:"automatic, equal segments", fmOwn:"custom sizes", fw:"Finger width", fs:"Space between fingers", fe:"Minimum end piece", fingHint:"With custom sizes the fingers are centred on each edge, and what is left over is shared equally between the two ends. Edges too short for one finger use automatic division.", play:"Play in the joints", xl:"Sanding allowance", fitHint:"Play makes the holes larger than the fingers without changing the box dimensions. Sanding allowance lets the fingers stick out a little so they can be sanded flush after gluing.", ref:"Reference square (0 = none)", refHint:"A blue square on its own layer in the cut file. Measure it in the laser software after import to check the scale, and turn the layer off before cutting.", finNoteMan:"All fingers are {t} mm deep, equal to the sheet thickness. With custom sizes the table shows finger width / space, and the fingers are centred on each edge.", finFb:"Edges too short for one finger with custom sizes use automatic division.", finPlay:"The holes are {v} mm larger than the fingers in each joint.", finXl:"The fingers stick out {v} mm and should be sanded flush after gluing. The cut list shows blank sizes including the allowance.",
+subFing:"Finger joints", fmode:"Edge division", fmAuto:"automatic, equal segments", fmOwn:"custom sizes", fw:"Finger width", fs:"Space between fingers", fe:"Minimum end piece", fingHint:"With custom sizes the fingers are centred on each edge, and what is left over is shared equally between the two ends. Edges too short for one finger use automatic division.", play:"Clearance in the finger joints", xl:"Sanding allowance", fitHint:"Clearance makes the holes slightly larger than the fingers so the parts slide together more easily. The box dimensions do not change. 0 gives a tight fit, which is best for gluing. 0.1–0.2 mm makes assembly easier. Sanding allowance lets the fingers stick out a little so they can be sanded flush after gluing.", ref:"Reference square (0 = none)", refHint:"A blue square on its own layer in the cut file. Measure it in the laser software after import to check the scale, and turn the layer off before cutting.", finNoteMan:"All fingers are {t} mm deep, equal to the sheet thickness. With custom sizes the table shows finger width / space, and the fingers are centred on each edge.", finFb:"Edges too short for one finger with custom sizes use automatic division.", finPlay:"The holes are {v} mm larger than the fingers in each joint.", finXl:"The fingers stick out {v} mm and should be sanded flush after gluing. The cut list shows blank sizes including the allowance.",
 hGrav:"Engraving", lgText:"Text on the lid", gText:"Engrave text on the lid", gWl:"The word “whittling box” in", gWord:"Text", gF1:"Font", gCaps:"Capital letters", gName:"Name", gF2:"Font for the name", lgImg:"Images", gsShort:"Short sides", gShort:"Image on both short sides", gUpOther:"Upload another image", gSize:"Size", gReset:"Use the default image", gsLong:"Long sides", gUp:"Upload image", gLw:"Engrave on", gLw2:"both long sides", gLw1:"one long side", gDel:"Remove image", gsTop:"Lid", gTp:"Position", gTpV:"left of the text", gTpH:"right of the text", lgAbout:"About the engraving", gH1:"Text and images are turned into greyscale images at 10 dots per millimetre and placed in the layer “graver” in the cut file, before the cut lines. White is not engraved.", gH2:"Everything is centred by default. Images on the short and long sides are centred on the whole side including the lid part, and split at the joint between lid and base. The arrows move 1 mm at a time; x is to the right and y is upwards.", gH3:"Images you upload stay in the browser and are not saved.", fSerif:"System font with serifs", fSans:"System font without serifs", gDefault:"Default image: alder cones", gFile:"Uploaded: {n}", gNone:"No image", gBad:"The image could not be read, or it is completely white.", phName:"for example Sigurd", stGravTop:"The text on the lid will be {w} × {h} mm.", stGravTopImg:"The image on the lid will be {w} × {h} mm.", stGravShort:"The image on the short sides will be {w} × {h} mm: {l} mm on the lid and {b} mm on the base.", stGravLong:"The image on the long sides will be {w} × {h} mm: {l} mm on the lid and {b} mm on the base.", stGravNone:"No engraving selected.",
 gResetAll:"Reset to default", gsBot:"Underside", gTsz:"Text size", gMvT:"Move the text (mm)", gMvI:"Move the image (mm)", gMvL:"Move the mark (mm)", gMid:"Centre", gsTopImg:"Image on the lid", gsShortTxt:"Text on the short sides", gBot:"Text on the underside", gsLogo:"Maker’s mark on the underside", gResetLogo:"Use the Gerhardson mark", gNameHint:"The name can be written in any script, for example Latin, Cyrillic, Arabic, Japanese and Chinese. If the font lacks a letter, it is written with a font that has it.", ov:"Short sides above the rim", rr:"Rounding at the top", vBottom:"Underside, seen from below", gLogoDef:"Default: the Gerhardson maker’s mark", scLatn:"Latin", scCyrl:"Cyrillic", scArab:"Arabic", scCjk:"Japanese and Chinese", snLatn:"Latin", snCyrl:"Cyrillic", snArab:"Arabic", scAll:"all scripts", gFb:"“{f}” has no {s} letters. They are written with another font.", stGItem:"{what} {w} × {h} mm", stGFace:"{face}: {list}{seam}.", stGSeam:", {l} mm on the lid and {b} mm on the base", stGClip:"{face}: something extends beyond the side and will not be engraved.", gf_top:"Lid", gf_short:"Short sides", gf_long:"Long sides", gf_bottom:"Underside", gwImg:"image", gwText:"text", gwLogo:"mark", stOv:"The short sides rise {ov} mm above the rim, with {r} mm rounding at the top.",
 mach:"Laser machine", machOwn:"custom work area",
@@ -974,13 +1011,15 @@ gOutl:"Outline as a separate layer", gH6:"The cut file gets two layers for all t
 plate:"Material and sheet", plHint:"The sheets Gerhardson AS cuts from. The layout uses the smaller of the sheet and the work area. Choose your own material if you cut it yourself on a different sheet.", plBirch:"Birch plywood", plPoplar:"Poplar plywood", plOwn:"own material (whole work area)", matBirch:"Birch plywood {t} mm", matPoplar:"Poplar plywood {t} mm", tbPris:"Price", hPris:"Price and ordering", glue:"Include a glue portion (10 ml)", prOpp:"Setup, handling and packing", prMat:"Material: {n} × {plate}", prLaser:"Laser cutting and engraving, approx. {min} min", prBeslag:"Two hinges and one latch with screws", prLim:"Glue portion", prPack:"Box and padding", prSum:"Subtotal", prFrakt:"Shipping in Norway (Norgespakke liten)", prMva:"VAT {p} %", prTot:"Total", prNoMva:"Gerhardson AS is not registered for VAT, so the price does not include VAT.", prOwn:"Choose one of the Gerhardson AS sheets under “Material and sheet” to get a price estimate. With your own material you can download the cut files and cut them yourself.", prBig:"The parts do not fit on the sheet. Choose a larger sheet or make the box smaller.", prNote:"The price is an estimate. The final price is in the confirmation from Gerhardson AS, and you pay only after you have received it.", prShip:"The box is shipped flat-packed with two hinges, a latch and screws.", prShipLim:"A small bottle of wood glue is included.", prAsm:"Glue the finger joints and assemble the base and the lid. When the glue has dried, sand the edges and screw on the hinges and the latch.", prCa:"approx. {v}",
 btnOrder:"Order the box", oNoPrice:"Choose a sheet from the price list to order.", oTitle:"Order", oIntro:"Fill in your details. Gerhardson AS confirms the final price and delivery time before you pay with Vipps. For now we only ship within Norway.", oEmail:"Email", oPhone:"Phone", oAddr:"Address", oZip:"Postcode", oCity:"Town", oMsg:"Message (optional)", oAccept:"I understand that the price is an estimate and that the order is only binding once I have approved the confirmation from Gerhardson AS.", oSend:"Send the order", oCancel:"Cancel", oDone:"Thank you for your order!", oStep1:"Download the order package (PDF and cut files in one zip file).", oStep2:"Open the email and attach the file.", oDl:"Download the order package", oDlCopy:"Download a copy of the order", oMail:"Open an email to Gerhardson AS", oCopy:"Copy the order text", oClose:"Close", oSummary:"{dims} mm, {plate}. Price approx. {pris}.", oSending:"Preparing the order …", oReq:"Please fill in: {f}.", oEmailBad:"Please check the email address.", oAcceptReq:"Please tick the box to confirm you have read the terms.", oNum:"Order number: {n}", oSent:"The order has been sent to Gerhardson AS. You will receive a confirmation with the final price and a payment request by email.", oManual:"The order package is ready. Send it to {mail} like this:", oFail:"The order could not be sent automatically.", oBuildFail:"The order could not be prepared. Please try again.",
 pdfGWord:"Text on the lid: {v}", pdfGName:"Name on the lid: {v}", pdfGShort:"Text on the short sides: {v}", pdfGBottom:"Text on the underside: {v}", pdfImgLong:"Your own image on the long sides.", pdfImgTop:"Your own image on the lid.", pdfImgShort:"Your own image on the short sides.", pdfImgBottom:"Your own image on the underside.", pdfDims:"Outside dimensions {dims} mm, lid height {lok} mm.", pdfPlate:"Sheet: {v} ({n} pcs)", pdfCustomer:"Customer", pdfMsg:"Message", pdfBox:"The box", pdfPrice:"Price estimate", pdfNext:"Next steps", pdfGlue:"Glue portion: {v}", pdfYes:"yes", pdfNo:"no", pdfEmail:"Email: {v}", pdfPhone:"Phone: {v}", pdfPage:"{nr} · page {i} of {n}", pdfNext1:"Gerhardson AS reviews the order and sends a confirmation with the final price and delivery time to your email address.", pdfNext2:"You pay with Vipps after you have approved the confirmation. The box is cut and shipped once the payment has been received.",
+flplay:"The clearance in the finger joints",
+revStd:"The standard box", btnSave:"Save design", btnOpen:"Open design", designHint:"Save the design as a file and open it again later. An order file (bestilling-….json) can also be opened.", openOk:"The design has been opened.", openBad:"The file could not be read. Choose a .json file from Spikkeboksen.", btnKerf:"Download test piece (SVG)", kerfHint:"Cut the test piece from the same sheet before you cut the box. Push a scrap of the sheet into the slots of the comb: the number under the slot where it holds firmly without being too tight is the kerf to enter. The square is 20 × 20 mm without compensation, so the kerf is 20 minus what you measure. The finger test shows how the joints fit with your settings.", kerfComb:"Kerf in mm, sheet {t} mm", kerfFinger:"Finger test: kerf {k} mm, clearance {p} mm", h3d:"The box in 3D", cap3d:"Drag with the mouse or your finger to turn the box. The arrow keys also work when the picture is selected. Interior parts and edge strips are not shown in 3D.", b3dOpen:"Open the lid", b3dClose:"Close the lid", b3dReset:"Reset the view", aria3d:"Three-dimensional view of the box", btnTpl:"Template to print 1:1 (PDF)", tplHint:"The template is for cutting the parts by hand: print on A4 at full size, tape the sheets together and glue the template onto the board.", tplTitle:"Template at 1:1 scale", tplI1:"Print all pages on A4 with “Actual size” or 100 %. Turn off “Fit to page”.", tplI2:"Measure the line marked 50 mm at the top of each sheet. It must be exactly 50 mm long.", tplI3:"Cut off the margin along the dashed line on the left and top edges, except on the first column and the first row. Lay the sheet over the grey area of its neighbour so the lines meet, and tape it. The grid below shows where each sheet belongs.", tplI4:"Glue the template onto the board with a glue stick or spray adhesive. Saw along the solid lines. The grey lines are the engraving, which you can carve or burn in. Drill a hole at each end of the slots before sawing them out.", tplI5:"The letter on each part is the same as in the parts list and the assembly guide.", tplSheet:"Sheet {i}: {n} pages, {c} across and {r} down", tplMaking:"Making the template …", btnGuide:"Assembly guide (PDF)", guideMaking:"Making the guide …", gTitle:"Assembly guide", gIntro:"How to assemble the whittling box. Allow about an hour of work and a day for the glue to dry.", gInPack:"In the package", gPart:"{n} × {id} – {name} ({w} × {h} mm)", gHw:"2 hinges, 1 latch and screws", gGlueItem:"1 small bottle of wood glue (10 ml)", gTools:"You need", gToolsTxt:"Wood glue, masking tape or small clamps, a damp cloth, sandpaper (120 and 180 grit), a small screwdriver and a 1.5 mm drill bit or a thin nail for pilot holes.", gSteps:"Step by step", gS1:"Lay out the parts and check them against the list. The letter of each part is shown in the drawing below.", gS2:"Assemble the box without glue first to see how the fingers fit. If it is too tight, lightly sand the sides of the fingers.", gS3:"Glue the base: the bottom (F), the long sides (D) and the short sides (E). Apply a little glue to the fingers, fit the parts together and hold them with tape or clamps. Measure the diagonals; they should be equal. Wipe off excess glue with a damp cloth.", gS4:"Glue the lid the same way: the lid panel (A), the long sides (B) and the short sides (C).", gSWalls:"Fit the dividers before the edge strips. Where the dividers cross, they slot into each other. Glue them to the bottom and the sides.", gSList:"Glue the edge strips on the inside along the edge of the base and the lid, flush with the edge.", gSTray:"Glue the loose tray together separately: the bottom (J), the long sides (K) and the short sides (L).", gSDry:"Let the glue dry for at least an hour before you continue, and preferably a day before sanding.", gSSand:"Sand the fingers flush with the sides, first with 120 grit and then 180. Sand along the grain.", gSHw:"Place the lid on the base. Screw the hinges on at the back and the latch at the front. Drill pilot holes with 1.5 mm and use screws no longer than 10 mm.", gSFin:"If you like, finish the box with oil or matt varnish.", gEnd:"Happy whittling! If you have questions, email {mail}.",
 grip:"Finger slots in the short sides", stGrip:"The short sides have a finger slot of {dims} mm.", stNoGrip:"There is no room for finger slots. The loose tray must be at least {min} mm high.",
 kappSum:"{n} parts in {t} mm plywood. Total blank area {a} m², without saw cuts and waste.",
 finNote:"All fingers are {t} mm deep, equal to the sheet thickness. Each edge is divided into an odd number of equal segments, so the fingers are symmetrical.",
 none:"none", eL:"Along the length", eB:"Along the width", eHb:"Base corner", eHl:"Lid corner", eTL:"Loose tray, length", eTB:"Loose tray, width", eTH:"Loose tray, corner"
 },
 de: {
-kind:"Arbeitsskizze · alle Maße in mm", title:"Schnitzkiste SIGURD", material:"Material", outer:"Außen", inner:"Innen", rev:"Revision", status:"Status", lang:"Sprache",
+kind:"Gestalte deine Schnitzkiste · alle Maße in mm", title:"Schnitzkiste SIGURD", material:"Material", outer:"Außen", inner:"Innen", rev:"Ausgangspunkt", status:"Status", lang:"Sprache",
 dims:"Maße", L:"Länge", B:"Breite", H:"Höhe", t:"Plattenstärke", tcommon:"Übliche Stärken (mm)",
 tHint:"Finger, Schlitze, Trennwände und Innenmaße folgen der Plattenstärke.",
 applies:"Länge, Breite und Höhe gelten für", outside:"außen", inside:"innen", lok:"Deckelhöhe", f:"Fingerbreite, ca.",
@@ -1015,8 +1054,8 @@ hAbout:"Über die Skizze",
 about:"Erstellt von Reidar Vik mit ClaudeAI. Die Skizze verwendet im Betrieb keine KI. Alle Berechnungen laufen im Browser, nur die Schriften werden aus dem Internet geladen.",
 ver:"Version", date:"Datum", change:"Änderung",
 trNote:"Die Texte in anderen Sprachen als Nynorsk wurden von Claude übersetzt und nicht von Muttersprachlern geprüft. Der Versionsverlauf steht auf Nynorsk.",
-hintRev:"Hier andere Maße ausprobieren. Beim erneuten Öffnen kehrt die Skizze zu Rev. {rev} zurück.", reset:"Zurück zu Rev. {rev}", copied:"Kopiert", phEqual:"gleich groß",
-ariaDims:"Die Maße als Text", ariaSvg:"SVG-Code der Schnittdatei", mat:"Sperrholz {t} mm", chipDraft:"Entwurf", chipTrial:"Probemaße",
+hintRev:"Ändere die Maße nach Wunsch. „Zurück zur Standardkiste“ setzt alles auf {dims} mm zurück.", reset:"Zurück zur Standardkiste", copied:"Kopiert", phEqual:"gleich groß",
+ariaDims:"Die Maße als Text", ariaSvg:"SVG-Code der Schnittdatei", mat:"Sperrholz {t} mm", chipDraft:"Standard", chipTrial:"Eigene Maße",
 roBase:"{h} hoch, {i} innen", roLid:"{h} hoch, {i} innen",
 vFront:"Ansicht von vorn", vEnd:"Ansicht von der Stirnseite", vTop:"Ansicht von oben", vSection:"Längsschnitt", vPlan:"Unterteil von oben", motif:"Motiv",
 ariaAsm:"Zusammenbau des Schnitzkastens: {dims} mm außen, Deckel {lid} mm, Unterteil {base} mm",
@@ -1051,7 +1090,7 @@ dlSaved:"Die Schnittdatei ist gespeichert ({name}).", dlDeclined:"Der Download w
 dlFail:"Die Datei konnte hier nicht gespeichert werden. Mit der Schaltfläche den SVG-Code kopieren und in eine Textdatei mit dem Namen {name} einfügen.", copyManual:"Den Code unten markieren und kopieren.",
 guide:"Einsatz mit den Randleisten führen", stGuide:"Im Unterteil sind sie {w} mm breit, damit sie den losen Einsatz führen.", stLoose:"Der lose Einsatz liegt unter den Randleisten und kann nach jeder Seite {play} mm rutschen.", pMl:"Randleiste lang, Deckel", pNl:"Randleiste kurz, Deckel", pO:"Randleiste lang, Unterteil", pP:"Randleiste kurz, Unterteil",
 tabman:"Eigene Zapfen an den Schmalseiten", tn:"Zapfen", ta:"Zapfenlänge", tg:"Abstand", fltn:"Die Anzahl der Zapfen", flta:"Die Zapfenlänge", fltg:"Der Abstand zwischen den Zapfen", tabHint:"Die Zapfen werden mittig gesetzt. Der Rest wird gleichmäßig auf beide Enden verteilt.", stTabs:"Die Schmalseiten haben {n} Zapfen von {a} mm mit {g} mm Abstand und {e} mm an jedem Ende.", errTabs:"Die Zapfen passen nicht auf die Schmalseite: {n} × {a} + {m} × {g} = {sum} mm, aber Platz ist für {max} mm, wenn an jedem Ende mindestens {end} mm bleiben sollen. Die Schmalseite wird automatisch geteilt, bis du die Zahlen korrigierst.", finTabs:"Die Schmalseiten des losen Einsatzes haben eigene Zapfen. Die Tabelle zeigt Zapfenlänge / Abstand.",
-subFing:"Fingerzinken", fmode:"Teilung der Kanten", fmAuto:"automatisch, gleiche Felder", fmOwn:"eigene Maße", fw:"Fingerbreite", fs:"Abstand zwischen den Fingern", fe:"Kleinstes Endstück", fingHint:"Mit eigenen Maßen werden die Finger auf jeder Kante mittig gesetzt, der Rest wird gleichmäßig auf beide Enden verteilt. Kanten, die für einen Finger zu kurz sind, werden automatisch geteilt.", play:"Spiel in den Verbindungen", xl:"Schleifzugabe", fitHint:"Spiel macht die Aussparungen größer als die Finger, ohne die Maße der Box zu ändern. Mit Schleifzugabe stehen die Finger etwas über und werden nach dem Leimen bündig geschliffen.", ref:"Kontrollquadrat (0 = keins)", refHint:"Ein blaues Quadrat auf eigener Ebene in der Schneidedatei. Miss es nach dem Import im Laserprogramm, um den Maßstab zu prüfen, und schalte die Ebene vor dem Schneiden aus.", finNoteMan:"Alle Finger sind {t} mm tief, gleich der Plattenstärke. Mit eigenen Maßen zeigt die Tabelle Fingerbreite / Abstand, und die Finger sitzen mittig auf jeder Kante.", finFb:"Kanten, die für einen Finger mit eigenen Maßen zu kurz sind, werden automatisch geteilt.", finPlay:"Die Aussparungen sind in jeder Verbindung {v} mm größer als die Finger.", finXl:"Die Finger stehen {v} mm über und werden nach dem Leimen bündig geschliffen. Die Zuschnittliste zeigt Rohmaße mit Zugabe.",
+subFing:"Fingerzinken", fmode:"Teilung der Kanten", fmAuto:"automatisch, gleiche Felder", fmOwn:"eigene Maße", fw:"Fingerbreite", fs:"Abstand zwischen den Fingern", fe:"Kleinstes Endstück", fingHint:"Mit eigenen Maßen werden die Finger auf jeder Kante mittig gesetzt, der Rest wird gleichmäßig auf beide Enden verteilt. Kanten, die für einen Finger zu kurz sind, werden automatisch geteilt.", play:"Spiel in den Fingerzinken", xl:"Schleifzugabe", fitHint:"Spiel macht die Aussparungen etwas größer als die Finger, damit sich die Teile leichter zusammenstecken lassen. Die Maße der Kiste ändern sich nicht. 0 ergibt eine stramme Passung, die sich am besten zum Leimen eignet. 0,1–0,2 mm erleichtern den Zusammenbau. Mit Schleifzugabe stehen die Finger etwas über und werden nach dem Leimen bündig geschliffen.", ref:"Kontrollquadrat (0 = keins)", refHint:"Ein blaues Quadrat auf eigener Ebene in der Schneidedatei. Miss es nach dem Import im Laserprogramm, um den Maßstab zu prüfen, und schalte die Ebene vor dem Schneiden aus.", finNoteMan:"Alle Finger sind {t} mm tief, gleich der Plattenstärke. Mit eigenen Maßen zeigt die Tabelle Fingerbreite / Abstand, und die Finger sitzen mittig auf jeder Kante.", finFb:"Kanten, die für einen Finger mit eigenen Maßen zu kurz sind, werden automatisch geteilt.", finPlay:"Die Aussparungen sind in jeder Verbindung {v} mm größer als die Finger.", finXl:"Die Finger stehen {v} mm über und werden nach dem Leimen bündig geschliffen. Die Zuschnittliste zeigt Rohmaße mit Zugabe.",
 hGrav:"Gravur", lgText:"Text auf dem Deckel", gText:"Text auf den Deckel gravieren", gWl:"Das Wort „Schnitzkiste“ auf", gWord:"Text", gF1:"Schrift", gCaps:"Großbuchstaben", gName:"Name", gF2:"Schrift für den Namen", lgImg:"Bilder", gsShort:"Schmalseiten", gShort:"Bild auf beiden Schmalseiten", gUpOther:"Anderes Bild hochladen", gSize:"Größe", gReset:"Standardbild verwenden", gsLong:"Längsseiten", gUp:"Bild hochladen", gLw:"Gravieren auf", gLw2:"beiden Längsseiten", gLw1:"einer Längsseite", gDel:"Bild entfernen", gsTop:"Deckel", gTp:"Position", gTpV:"links vom Text", gTpH:"rechts vom Text", lgAbout:"Zur Gravur", gH1:"Text und Bilder werden in Graustufenbilder mit 10 Punkten pro Millimeter umgewandelt und in der Ebene „graver“ der Schneidedatei vor den Schnittlinien abgelegt. Weiß wird nicht graviert.", gH2:"Alles ist standardmäßig zentriert. Die Bilder auf Schmal- und Längsseiten werden auf der ganzen Seite einschließlich Deckelteil zentriert und an der Fuge zwischen Deckel und Unterteil geteilt. Die Pfeile verschieben um 1 mm; x geht nach rechts, y nach oben.", gH3:"Hochgeladene Bilder bleiben im Browser und werden nicht gespeichert.", fSerif:"Systemschrift mit Serifen", fSans:"Systemschrift ohne Serifen", gDefault:"Standardbild: Erlenzapfen", gFile:"Hochgeladen: {n}", gNone:"Kein Bild", gBad:"Das Bild konnte nicht gelesen werden oder ist ganz weiß.", phName:"zum Beispiel Sigurd", stGravTop:"Der Text auf dem Deckel wird {w} × {h} mm groß.", stGravTopImg:"Das Bild auf dem Deckel wird {w} × {h} mm groß.", stGravShort:"Das Bild auf den Schmalseiten wird {w} × {h} mm groß: {l} mm auf dem Deckel und {b} mm auf dem Unterteil.", stGravLong:"Das Bild auf den Längsseiten wird {w} × {h} mm groß: {l} mm auf dem Deckel und {b} mm auf dem Unterteil.", stGravNone:"Keine Gravur gewählt.",
 gResetAll:"Auf Standard zurücksetzen", gsBot:"Unterseite", gTsz:"Textgröße", gMvT:"Text verschieben (mm)", gMvI:"Bild verschieben (mm)", gMvL:"Hauszeichen verschieben (mm)", gMid:"Zentrieren", gsTopImg:"Bild auf dem Deckel", gsShortTxt:"Text auf den Schmalseiten", gBot:"Text auf der Unterseite", gsLogo:"Hauszeichen auf der Unterseite", gResetLogo:"Gerhardson-Hauszeichen verwenden", gNameHint:"Der Name kann in jeder Schrift geschrieben werden, zum Beispiel lateinisch, kyrillisch, arabisch, japanisch und chinesisch. Fehlt der Schrift ein Buchstabe, wird er mit einer Schrift gesetzt, die ihn hat.", ov:"Schmalseiten über dem Rand", rr:"Rundung oben", vBottom:"Unterseite, von unten gesehen", gLogoDef:"Standard: Gerhardson-Hauszeichen", scLatn:"lateinischen", scCyrl:"kyrillischen", scArab:"arabischen", scCjk:"japanischen und chinesischen", snLatn:"Latein", snCyrl:"Kyrillisch", snArab:"Arabisch", scAll:"alle Schriftsysteme", gFb:"„{f}“ hat keine {s} Buchstaben. Sie werden mit einer anderen Schrift gesetzt.", stGItem:"{what} {w} × {h} mm", stGFace:"{face}: {list}{seam}.", stGSeam:", davon {l} mm auf dem Deckel und {b} mm auf dem Unterteil", stGClip:"{face}: Etwas ragt über die Seite hinaus und wird nicht graviert.", gf_top:"Deckel", gf_short:"Schmalseiten", gf_long:"Längsseiten", gf_bottom:"Unterseite", gwImg:"Bild", gwText:"Text", gwLogo:"Hauszeichen", stOv:"Die Schmalseiten ragen {ov} mm über den Rand, oben mit {r} mm Rundung.",
 mach:"Lasermaschine", machOwn:"eigene Arbeitsfläche",
@@ -1060,13 +1099,15 @@ gOutl:"Umriss als eigene Ebene", gH6:"Die Schneidedatei bekommt für allen Text 
 plate:"Material und Platte", plHint:"Die Platten, aus denen Gerhardson AS schneidet. Das Layout nutzt die kleinere Fläche von Platte und Arbeitsfläche. Wähle eigenes Material, wenn du selbst auf einer anderen Platte schneidest.", plBirch:"Birkensperrholz", plPoplar:"Pappelsperrholz", plOwn:"eigenes Material (ganze Arbeitsfläche)", matBirch:"Birkensperrholz {t} mm", matPoplar:"Pappelsperrholz {t} mm", tbPris:"Preis", hPris:"Preis und Bestellung", glue:"Leimportion beilegen (10 ml)", prOpp:"Einrichtung, Bearbeitung und Verpackung", prMat:"Material: {n} × {plate}", prLaser:"Laserschneiden und Gravieren, ca. {min} min", prBeslag:"Zwei Scharniere und ein Verschluss mit Schrauben", prLim:"Leimportion", prPack:"Karton und Füllmaterial", prSum:"Zwischensumme", prFrakt:"Versand in Norwegen (Norgespakke liten)", prMva:"Mehrwertsteuer {p} %", prTot:"Gesamt", prNoMva:"Gerhardson AS ist nicht für die Mehrwertsteuer registriert, daher enthält der Preis keine Mehrwertsteuer.", prOwn:"Wähle unter „Material und Platte“ eine der Platten von Gerhardson AS, um eine Preisschätzung zu erhalten. Mit eigenem Material kannst du die Schneidedateien herunterladen und selbst schneiden.", prBig:"Die Teile passen nicht auf die Platte. Wähle eine größere Platte oder mache die Kiste kleiner.", prNote:"Der Preis ist eine Schätzung. Der endgültige Preis steht in der Bestätigung von Gerhardson AS, und du bezahlst erst, wenn du sie erhalten hast.", prShip:"Die Kiste wird flach verpackt mit zwei Scharnieren, Verschluss und Schrauben verschickt.", prShipLim:"Eine kleine Flasche Holzleim liegt bei.", prAsm:"Leime die Fingerzinken und setze Unterteil und Deckel zusammen. Wenn der Leim getrocknet ist, schleife die Kanten und schraube Scharniere und Verschluss an.", prCa:"ca. {v}",
 btnOrder:"Kiste bestellen", oNoPrice:"Wähle eine Platte aus der Preisliste, um zu bestellen.", oTitle:"Bestellung", oIntro:"Gib deine Daten ein. Gerhardson AS bestätigt den endgültigen Preis und die Lieferzeit, bevor du mit Vipps bezahlst. Vorerst liefern wir nur innerhalb Norwegens.", oEmail:"E-Mail", oPhone:"Telefon", oAddr:"Adresse", oZip:"Postleitzahl", oCity:"Ort", oMsg:"Nachricht (optional)", oAccept:"Ich verstehe, dass der Preis eine Schätzung ist und die Bestellung erst verbindlich wird, wenn ich die Bestätigung von Gerhardson AS angenommen habe.", oSend:"Bestellung senden", oCancel:"Abbrechen", oDone:"Danke für deine Bestellung!", oStep1:"Lade das Bestellpaket herunter (PDF und Schneidedateien in einer ZIP-Datei).", oStep2:"Öffne die E-Mail und hänge die Datei an.", oDl:"Bestellpaket herunterladen", oDlCopy:"Kopie der Bestellung herunterladen", oMail:"E-Mail an Gerhardson AS öffnen", oCopy:"Bestelltext kopieren", oClose:"Schließen", oSummary:"{dims} mm, {plate}. Preis ca. {pris}.", oSending:"Bestellung wird erstellt …", oReq:"Bitte ausfüllen: {f}.", oEmailBad:"Bitte prüfe die E-Mail-Adresse.", oAcceptReq:"Bitte bestätige, dass du die Bedingung gelesen hast.", oNum:"Bestellnummer: {n}", oSent:"Die Bestellung wurde an Gerhardson AS gesendet. Du erhältst per E-Mail eine Bestätigung mit dem endgültigen Preis und einer Zahlungsanfrage.", oManual:"Das Bestellpaket ist fertig. Sende es so an {mail}:", oFail:"Die Bestellung konnte nicht automatisch gesendet werden.", oBuildFail:"Die Bestellung konnte nicht erstellt werden. Bitte versuche es erneut.",
 pdfGWord:"Text auf dem Deckel: {v}", pdfGName:"Name auf dem Deckel: {v}", pdfGShort:"Text auf den Schmalseiten: {v}", pdfGBottom:"Text auf der Unterseite: {v}", pdfImgLong:"Eigenes Bild auf den Längsseiten.", pdfImgTop:"Eigenes Bild auf dem Deckel.", pdfImgShort:"Eigenes Bild auf den Schmalseiten.", pdfImgBottom:"Eigenes Bild auf der Unterseite.", pdfDims:"Außenmaße {dims} mm, Deckelhöhe {lok} mm.", pdfPlate:"Platte: {v} ({n} Stück)", pdfCustomer:"Kunde", pdfMsg:"Nachricht", pdfBox:"Die Kiste", pdfPrice:"Preisschätzung", pdfNext:"Wie es weitergeht", pdfGlue:"Leimportion: {v}", pdfYes:"ja", pdfNo:"nein", pdfEmail:"E-Mail: {v}", pdfPhone:"Telefon: {v}", pdfPage:"{nr} · Seite {i} von {n}", pdfNext1:"Gerhardson AS prüft die Bestellung und schickt dir eine Bestätigung mit dem endgültigen Preis und der Lieferzeit an deine E-Mail-Adresse.", pdfNext2:"Du bezahlst mit Vipps, nachdem du die Bestätigung angenommen hast. Die Kiste wird geschnitten und verschickt, sobald die Zahlung eingegangen ist.",
+flplay:"Das Spiel in den Fingerzinken",
+revStd:"Die Standardkiste", btnSave:"Design speichern", btnOpen:"Design öffnen", designHint:"Speichere das Design als Datei und öffne es später wieder. Auch eine Bestelldatei (bestilling-….json) lässt sich öffnen.", openOk:"Das Design wurde geöffnet.", openBad:"Die Datei konnte nicht gelesen werden. Wähle eine .json-Datei von Spikkeboksen.", btnKerf:"Teststück herunterladen (SVG)", kerfHint:"Schneide das Teststück aus derselben Platte, bevor du die Kiste schneidest. Stecke ein Reststück der Platte in die Schlitze des Kamms: Die Zahl unter dem Schlitz, in dem es fest sitzt, ohne zu klemmen, ist die Schnittbreite, die du eingibst. Das Quadrat ist 20 × 20 mm ohne Kompensation, die Schnittbreite ist also 20 minus deinem Messwert. Die Fingerprobe zeigt, wie die Verbindungen mit deinen Einstellungen passen.", kerfComb:"Schnittbreite in mm, Platte {t} mm", kerfFinger:"Fingerprobe: Schnittbreite {k} mm, Spiel {p} mm", h3d:"Die Kiste in 3D", cap3d:"Ziehe mit der Maus oder dem Finger, um die Kiste zu drehen. Die Pfeiltasten funktionieren auch, wenn das Bild ausgewählt ist. Einbauten und Randleisten sind in 3D nicht dargestellt.", b3dOpen:"Deckel öffnen", b3dClose:"Deckel schließen", b3dReset:"Ansicht zurücksetzen", aria3d:"Dreidimensionale Ansicht der Kiste", btnTpl:"Vorlage zum Drucken 1:1 (PDF)", tplHint:"Die Vorlage ist für alle, die die Teile von Hand aussägen: in voller Größe auf A4 drucken, die Blätter zusammenkleben und die Vorlage auf die Platte kleben.", tplTitle:"Vorlage im Maßstab 1:1", tplI1:"Drucke alle Seiten auf A4 mit „Tatsächliche Größe“ oder 100 %. Schalte „An Seite anpassen“ aus.", tplI2:"Miss die mit 50 mm markierte Linie oben auf jedem Blatt. Sie muss genau 50 mm lang sein.", tplI3:"Schneide den Rand entlang der gestrichelten Linie an der linken und oberen Kante ab, außer bei der ersten Spalte und der ersten Reihe. Lege das Blatt so über die graue Fläche des Nachbarblatts, dass sich die Linien treffen, und klebe es fest. Das Raster unten zeigt, wohin jedes Blatt gehört.", tplI4:"Klebe die Vorlage mit Klebestift oder Sprühkleber auf die Platte. Säge entlang der durchgezogenen Linien. Die grauen Linien sind die Gravur, die du schnitzen oder einbrennen kannst. Bohre an jedem Ende der Langlöcher ein Loch, bevor du sie aussägst.", tplI5:"Der Buchstabe auf jedem Teil ist derselbe wie in der Teileliste und in der Montageanleitung.", tplSheet:"Platte {i}: {n} Blätter, {c} in der Breite und {r} in der Höhe", tplMaking:"Vorlage wird erstellt …", btnGuide:"Montageanleitung (PDF)", guideMaking:"Anleitung wird erstellt …", gTitle:"Montageanleitung", gIntro:"So baust du die Schnitzkiste zusammen. Rechne mit etwa einer Stunde Arbeit und einem Tag Trockenzeit.", gInPack:"Im Paket", gPart:"{n} × {id} – {name} ({w} × {h} mm)", gHw:"2 Scharniere, 1 Verschluss und Schrauben", gGlueItem:"1 kleine Flasche Holzleim (10 ml)", gTools:"Du brauchst", gToolsTxt:"Holzleim, Malerkrepp oder kleine Zwingen, ein feuchtes Tuch, Schleifpapier (Körnung 120 und 180), einen kleinen Schraubendreher und einen 1,5-mm-Bohrer oder einen dünnen Nagel zum Vorbohren.", gSteps:"Schritt für Schritt", gS1:"Lege die Teile bereit und prüfe sie anhand der Liste. Der Buchstabe jedes Teils steht in der Zeichnung unten.", gS2:"Stecke die Kiste zuerst ohne Leim zusammen, um zu sehen, wie die Finger passen. Ist es zu eng, schleife die Seiten der Finger leicht.", gS3:"Leime das Unterteil: Boden (F), Längsseiten (D) und Schmalseiten (E). Gib wenig Leim auf die Finger, stecke die Teile zusammen und halte sie mit Klebeband oder Zwingen. Miss die Diagonalen, sie müssen gleich lang sein. Wische überschüssigen Leim mit einem feuchten Tuch ab.", gS4:"Leime den Deckel genauso: Deckelplatte (A), Längsseiten (B) und Schmalseiten (C).", gSWalls:"Setze die Trennwände vor den Randleisten ein. Wo sich die Wände kreuzen, greifen sie ineinander. Leime sie am Boden und an den Seiten fest.", gSList:"Leime die Randleisten innen entlang der Kante von Unterteil und Deckel, bündig mit der Kante.", gSTray:"Leime die lose Box für sich zusammen: Boden (J), Längsseiten (K) und Schmalseiten (L).", gSDry:"Lass den Leim mindestens eine Stunde trocknen, bevor du weitermachst, und am besten einen Tag, bevor du schleifst.", gSSand:"Schleife die Finger bündig mit den Seiten, zuerst mit Körnung 120 und dann mit 180. Schleife in Faserrichtung.", gSHw:"Lege den Deckel auf das Unterteil. Schraube die Scharniere hinten und den Verschluss vorne an. Bohre mit 1,5 mm vor und verwende Schrauben, die nicht länger als 10 mm sind.", gSFin:"Wenn du möchtest, kannst du die Kiste mit Öl oder mattem Lack behandeln.", gEnd:"Viel Spaß beim Schnitzen! Bei Fragen schreib eine E-Mail an {mail}.",
 grip:"Griffschlitze in den Schmalseiten", stGrip:"Die Schmalseiten haben einen Griffschlitz von {dims} mm.", stNoGrip:"Für Griffschlitze ist kein Platz. Der lose Einsatz muss mindestens {min} mm hoch sein.",
 kappSum:"{n} Teile aus {t} mm Sperrholz. Zuschnittfläche gesamt {a} m², ohne Sägeschnitt und Verschnitt.",
 finNote:"Alle Finger sind {t} mm tief, gleich der Plattenstärke. Jede Kante ist in eine ungerade Zahl gleicher Felder geteilt, damit die Finger symmetrisch sind.",
 none:"keine", eL:"In der Länge", eB:"In der Breite", eHb:"Ecke Unterteil", eHl:"Ecke Deckel", eTL:"Loser Einsatz, Länge", eTB:"Loser Einsatz, Breite", eTH:"Loser Einsatz, Ecke"
 },
 uk: {
-kind:"Робочий ескіз · усі розміри в мм", title:"Скринька для різьблення SIGURD", material:"Матеріал", outer:"Зовні", inner:"Усередині", rev:"Ревізія", status:"Стан", lang:"Мова",
+kind:"Створіть свою скриньку для різьблення · усі розміри в мм", title:"Скринька для різьблення SIGURD", material:"Матеріал", outer:"Зовні", inner:"Усередині", rev:"Основа", status:"Стан", lang:"Мова",
 dims:"Розміри", L:"Довжина", B:"Ширина", H:"Висота", t:"Товщина листа", tcommon:"Поширені товщини (мм)",
 tHint:"Шипи, пази, перегородки та внутрішні розміри залежать від товщини листа.",
 applies:"Довжина, ширина й висота стосуються", outside:"зовнішнього боку", inside:"внутрішнього боку", lok:"Висота кришки", f:"Ширина шипа, прибл.",
@@ -1101,8 +1142,8 @@ hAbout:"Про ескіз",
 about:"Створив Reidar Vik за допомогою ClaudeAI. Під час роботи ескіз не використовує ШІ. Усі обчислення виконуються в браузері, з інтернету завантажуються лише шрифти.",
 ver:"Версія", date:"Дата", change:"Зміна",
 trNote:"Тексти іншими мовами, крім нюношка, переклав Claude, і носії мови їх не перевіряли. Історію версій подано нюношком.",
-hintRev:"Спробуйте тут інші розміри. Після повторного відкриття ескіз повертається до рев. {rev}.", reset:"Повернутися до рев. {rev}", copied:"Скопійовано", phEqual:"однакові",
-ariaDims:"Розміри текстом", ariaSvg:"SVG-код файлу різання", mat:"Фанера {t} мм", chipDraft:"Чернетка", chipTrial:"Пробні розміри",
+hintRev:"Змінюйте розміри як завгодно. «Повернутися до стандартної скриньки» повертає все до {dims} мм.", reset:"Повернутися до стандартної скриньки", copied:"Скопійовано", phEqual:"однакові",
+ariaDims:"Розміри текстом", ariaSvg:"SVG-код файлу різання", mat:"Фанера {t} мм", chipDraft:"Стандарт", chipTrial:"Власні розміри",
 roBase:"висота {h}, усередині {i}", roLid:"висота {h}, усередині {i}",
 vFront:"Вид спереду", vEnd:"Вид з торця", vTop:"Вид згори", vSection:"Поздовжній розріз", vPlan:"Основа згори", motif:"мотив",
 ariaAsm:"Складання скриньки для різьблення: зовні {dims} мм, кришка {lid} мм, основа {base} мм",
@@ -1137,7 +1178,7 @@ dlSaved:"Файл різання збережено ({name}).", dlDeclined:"За
 dlFail:"Файл не вдалося зберегти тут. Скопіюйте SVG-код кнопкою і вставте його в текстовий файл з назвою {name}.", copyManual:"Виділіть код нижче і скопіюйте його.",
 guide:"Спрямовувати лоток крайовими планками", stGuide:"В основі вони мають ширину {w} мм, щоб спрямовувати вкладний лоток.", stLoose:"Вкладний лоток лежить нижче крайових планок і може зсуватися на {play} мм у кожен бік.", pMl:"Крайова планка, довга, кришка", pNl:"Крайова планка, коротка, кришка", pO:"Крайова планка, довга, основа", pP:"Крайова планка, коротка, основа",
 tabman:"Власні шипи на коротких стінках", tn:"Шипи", ta:"Довжина шипа", tg:"Проміжок", fltn:"Кількість шипів", flta:"Довжина шипа", fltg:"Проміжок між шипами", tabHint:"Шипи розміщуються по центру. Залишок ділиться порівну між двома кінцями.", stTabs:"Короткі стінки мають {n} шипи по {a} мм з проміжками {g} мм і {e} мм на кожному кінці.", errTabs:"Шипи не вміщаються на короткій стінці: {n} × {a} + {m} × {g} = {sum} мм, але місця є на {max} мм, якщо на кожному кінці має залишитися щонайменше {end} мм. Коротка стінка має автоматичний поділ, доки ви не виправите числа.", finTabs:"Короткі стінки вкладного лотка мають власні шипи. Таблиця показує довжину шипа / проміжок.",
-subFing:"Шипові з’єднання", fmode:"Поділ кромок", fmAuto:"автоматично, однакові поділи", fmOwn:"власні розміри", fw:"Ширина шипа", fs:"Проміжок між шипами", fe:"Найменший кінцевий відрізок", fingHint:"З власними розмірами шипи розміщуються по центру кожної кромки, а залишок ділиться порівну між двома кінцями. Кромки, закороткі для одного шипа, діляться автоматично.", play:"Зазор у з’єднаннях", xl:"Припуск на шліфування", fitHint:"Зазор робить пази більшими за шипи, не змінюючи розмірів коробки. Припуск залишає шипи трохи виступаючими, щоб після склеювання їх зашліфувати врівень.", ref:"Контрольний квадрат (0 = немає)", refHint:"Синій квадрат на окремому шарі у файлі різання. Виміряйте його в програмі лазера після імпорту, щоб перевірити масштаб, і вимкніть шар перед різанням.", finNoteMan:"Усі шипи мають глибину {t} мм, що дорівнює товщині листа. З власними розмірами таблиця показує ширину шипа / проміжок, а шипи розміщені по центру кожної кромки.", finFb:"Кромки, закороткі для одного шипа з власними розмірами, діляться автоматично.", finPlay:"Пази в кожному з’єднанні на {v} мм більші за шипи.", finXl:"Шипи виступають на {v} мм, їх треба зашліфувати врівень після склеювання. Список розкрою показує розміри заготовок із припуском.",
+subFing:"Шипові з’єднання", fmode:"Поділ кромок", fmAuto:"автоматично, однакові поділи", fmOwn:"власні розміри", fw:"Ширина шипа", fs:"Проміжок між шипами", fe:"Найменший кінцевий відрізок", fingHint:"З власними розмірами шипи розміщуються по центру кожної кромки, а залишок ділиться порівну між двома кінцями. Кромки, закороткі для одного шипа, діляться автоматично.", play:"Зазор у шипових з’єднаннях", xl:"Припуск на шліфування", fitHint:"Зазор робить пази трохи більшими за шипи, щоб деталі легше з’єднувалися. Розміри скриньки не змінюються. 0 дає щільну посадку, найкращу для склеювання. 0,1–0,2 мм полегшують складання. Припуск залишає шипи трохи виступаючими, щоб після склеювання їх зашліфувати врівень.", ref:"Контрольний квадрат (0 = немає)", refHint:"Синій квадрат на окремому шарі у файлі різання. Виміряйте його в програмі лазера після імпорту, щоб перевірити масштаб, і вимкніть шар перед різанням.", finNoteMan:"Усі шипи мають глибину {t} мм, що дорівнює товщині листа. З власними розмірами таблиця показує ширину шипа / проміжок, а шипи розміщені по центру кожної кромки.", finFb:"Кромки, закороткі для одного шипа з власними розмірами, діляться автоматично.", finPlay:"Пази в кожному з’єднанні на {v} мм більші за шипи.", finXl:"Шипи виступають на {v} мм, їх треба зашліфувати врівень після склеювання. Список розкрою показує розміри заготовок із припуском.",
 hGrav:"Гравіювання", lgText:"Текст на кришці", gText:"Гравіювати текст на кришці", gWl:"Слово «скринька для різьблення» мовою", gWord:"Текст", gF1:"Шрифт", gCaps:"Великі літери", gName:"Ім’я", gF2:"Шрифт для імені", lgImg:"Зображення", gsShort:"Короткі стінки", gShort:"Зображення на обох коротких стінках", gUpOther:"Завантажити інше зображення", gSize:"Розмір", gReset:"Стандартне зображення", gsLong:"Довгі стінки", gUp:"Завантажити зображення", gLw:"Гравіювати на", gLw2:"обох довгих стінках", gLw1:"одній довгій стінці", gDel:"Прибрати зображення", gsTop:"Кришка", gTp:"Розташування", gTpV:"ліворуч від тексту", gTpH:"праворуч від тексту", lgAbout:"Про гравіювання", gH1:"Текст і зображення перетворюються на зображення у відтінках сірого з роздільністю 10 точок на міліметр і розміщуються в шарі «graver» файлу різання перед лініями різу. Білий колір не гравіюється.", gH2:"Усе стандартно розміщено по центру. Зображення на коротких і довгих стінках центруються на всій стінці разом із частиною кришки й розділяються по стику між кришкою та основою. Стрілки переміщують на 1 мм; x — праворуч, y — угору.", gH3:"Завантажені зображення залишаються в браузері й не зберігаються.", fSerif:"Системний шрифт із засічками", fSans:"Системний шрифт без засічок", gDefault:"Стандартне зображення: шишки вільхи", gFile:"Завантажено: {n}", gNone:"Немає зображення", gBad:"Не вдалося прочитати зображення, або воно повністю біле.", phName:"наприклад, Sigurd", stGravTop:"Текст на кришці матиме розмір {w} × {h} мм.", stGravTopImg:"Зображення на кришці матиме розмір {w} × {h} мм.", stGravShort:"Зображення на коротких стінках матиме розмір {w} × {h} мм: {l} мм на кришці та {b} мм на основі.", stGravLong:"Зображення на довгих стінках матиме розмір {w} × {h} мм: {l} мм на кришці та {b} мм на основі.", stGravNone:"Гравіювання не вибрано.",
 gResetAll:"Скинути до стандартних", gsBot:"Нижня сторона", gTsz:"Розмір тексту", gMvT:"Перемістити текст (мм)", gMvI:"Перемістити зображення (мм)", gMvL:"Перемістити тавро (мм)", gMid:"По центру", gsTopImg:"Зображення на кришці", gsShortTxt:"Текст на коротких стінках", gBot:"Текст на нижній стороні", gsLogo:"Тавро на нижній стороні", gResetLogo:"Тавро Gerhardson", gNameHint:"Ім’я можна писати будь-яким письмом, наприклад латиницею, кирилицею, арабським, японським і китайським. Якщо у шрифті немає літери, її буде написано шрифтом, у якому вона є.", ov:"Короткі стінки над краєм", rr:"Заокруглення вгорі", vBottom:"Нижня сторона, вид знизу", gLogoDef:"Стандарт: тавро Gerhardson", scLatn:"латинських", scCyrl:"кириличних", scArab:"арабських", scCjk:"японських і китайських", snLatn:"латиниця", snCyrl:"кирилиця", snArab:"арабське", scAll:"усі системи письма", gFb:"У шрифті «{f}» немає {s} літер. Їх буде написано іншим шрифтом.", stGItem:"{what} {w} × {h} мм", stGFace:"{face}: {list}{seam}.", stGSeam:", з них {l} мм на кришці та {b} мм на основі", stGClip:"{face}: щось виходить за межі стінки й не буде вигравіюване.", gf_top:"Кришка", gf_short:"Короткі стінки", gf_long:"Довгі стінки", gf_bottom:"Нижня сторона", gwImg:"зображення", gwText:"текст", gwLogo:"тавро", stOv:"Короткі стінки виступають на {ov} мм над краєм і мають заокруглення {r} мм угорі.",
 mach:"Лазерний верстат", machOwn:"власна робоча зона",
@@ -1146,13 +1187,15 @@ gOutl:"Контур окремим шаром", gH6:"Файл різання о�
 plate:"Матеріал і лист", plHint:"Листи, з яких ріже Gerhardson AS. Розкладка використовує менше з листа та робочого поля. Оберіть власний матеріал, якщо ріжете самі на іншому листі.", plBirch:"Березова фанера", plPoplar:"Тополева фанера", plOwn:"власний матеріал (усе робоче поле)", matBirch:"Березова фанера {t} мм", matPoplar:"Тополева фанера {t} мм", tbPris:"Ціна", hPris:"Ціна та замовлення", glue:"Додати порцію клею (10 мл)", prOpp:"Підготовка, обробка й пакування", prMat:"Матеріал: {n} × {plate}", prLaser:"Лазерне різання й гравіювання, близько {min} хв", prBeslag:"Дві петлі й один замок із гвинтами", prLim:"Порція клею", prPack:"Коробка й наповнювач", prSum:"Сума", prFrakt:"Доставка в Норвегії (Norgespakke liten)", prMva:"ПДВ {p} %", prTot:"Разом", prNoMva:"Gerhardson AS не зареєстрована як платник ПДВ, тому ціна без ПДВ.", prOwn:"Оберіть один із листів Gerhardson AS у розділі «Матеріал і лист», щоб отримати орієнтовну ціну. З власним матеріалом можна завантажити файли різання й різати самостійно.", prBig:"Деталі не вміщуються на лист. Оберіть більший лист або зменште скриньку.", prNote:"Ціна орієнтовна. Остаточна ціна буде в підтвердженні від Gerhardson AS, і ви платите лише після його отримання.", prShip:"Скринька надсилається в розібраному вигляді з двома петлями, замком і гвинтами.", prShipLim:"Додається маленька пляшечка столярного клею.", prAsm:"Склейте шипові з’єднання й зберіть нижню частину та кришку. Коли клей висохне, відшліфуйте краї та прикрутіть петлі й замок.", prCa:"близько {v}",
 btnOrder:"Замовити скриньку", oNoPrice:"Оберіть лист із прайс-листа, щоб замовити.", oTitle:"Замовлення", oIntro:"Заповніть свої дані. Gerhardson AS підтвердить остаточну ціну й термін доставки, перш ніж ви оплатите через Vipps. Поки що доставляємо лише по Норвегії.", oEmail:"Ел. пошта", oPhone:"Телефон", oAddr:"Адреса", oZip:"Поштовий індекс", oCity:"Місто", oMsg:"Повідомлення (необов’язково)", oAccept:"Я розумію, що ціна орієнтовна і що замовлення стає обов’язковим лише після того, як я схвалю підтвердження від Gerhardson AS.", oSend:"Надіслати замовлення", oCancel:"Скасувати", oDone:"Дякуємо за замовлення!", oStep1:"Завантажте пакет замовлення (PDF і файли різання в одному zip-файлі).", oStep2:"Відкрийте лист і додайте файл.", oDl:"Завантажити пакет замовлення", oDlCopy:"Завантажити копію замовлення", oMail:"Відкрити лист до Gerhardson AS", oCopy:"Копіювати текст замовлення", oClose:"Закрити", oSummary:"{dims} мм, {plate}. Ціна близько {pris}.", oSending:"Готуємо замовлення …", oReq:"Заповніть: {f}.", oEmailBad:"Перевірте адресу ел. пошти.", oAcceptReq:"Позначте, що ви прочитали умову.", oNum:"Номер замовлення: {n}", oSent:"Замовлення надіслано Gerhardson AS. Ви отримаєте на ел. пошту підтвердження з остаточною ціною та запитом на оплату.", oManual:"Пакет замовлення готовий. Надішліть його на {mail} так:", oFail:"Не вдалося надіслати замовлення автоматично.", oBuildFail:"Не вдалося підготувати замовлення. Спробуйте ще раз.",
 pdfGWord:"Текст на кришці: {v}", pdfGName:"Ім’я на кришці: {v}", pdfGShort:"Текст на торцях: {v}", pdfGBottom:"Текст на дні: {v}", pdfImgLong:"Власне зображення на довгих сторонах.", pdfImgTop:"Власне зображення на кришці.", pdfImgShort:"Власне зображення на торцях.", pdfImgBottom:"Власне зображення на дні.", pdfDims:"Зовнішні розміри {dims} мм, висота кришки {lok} мм.", pdfPlate:"Лист: {v} ({n} шт.)", pdfCustomer:"Клієнт", pdfMsg:"Повідомлення", pdfBox:"Скринька", pdfPrice:"Орієнтовна ціна", pdfNext:"Що далі", pdfGlue:"Порція клею: {v}", pdfYes:"так", pdfNo:"ні", pdfEmail:"Ел. пошта: {v}", pdfPhone:"Телефон: {v}", pdfPage:"{nr} · сторінка {i} з {n}", pdfNext1:"Gerhardson AS перевірить замовлення й надішле на вашу ел. пошту підтвердження з остаточною ціною та терміном доставки.", pdfNext2:"Ви оплачуєте через Vipps після того, як схвалите підтвердження. Скриньку виріжуть і надішлють після отримання оплати.",
+flplay:"Зазор у шипових з’єднаннях",
+revStd:"Стандартна скринька", btnSave:"Зберегти дизайн", btnOpen:"Відкрити дизайн", designHint:"Збережіть дизайн у файл і відкрийте його пізніше. Можна відкрити й файл замовлення (bestilling-….json).", openOk:"Дизайн відкрито.", openBad:"Не вдалося прочитати файл. Оберіть .json-файл зі Spikkeboksen.", btnKerf:"Завантажити пробну деталь (SVG)", kerfHint:"Виріжте пробну деталь із того самого листа перед різанням скриньки. Вставте шматок листа в пази гребінки: число під пазом, у якому він тримається щільно, але не туго, — це ширина різу, яку слід ввести. Квадрат має 20 × 20 мм без компенсації, тож ширина різу дорівнює 20 мінус ваш вимір. Пробне шипове з’єднання показує, як пасують з’єднання з вашими налаштуваннями.", kerfComb:"Ширина різу в мм, лист {t} мм", kerfFinger:"Пробне з’єднання: ширина різу {k} мм, зазор {p} мм", h3d:"Скринька в 3D", cap3d:"Тягніть мишею або пальцем, щоб повернути скриньку. Клавіші зі стрілками теж працюють, коли зображення вибрано. Внутрішні деталі й крайові планки в 3D не показано.", b3dOpen:"Відкрити кришку", b3dClose:"Закрити кришку", b3dReset:"Скинути вигляд", aria3d:"Тривимірний вигляд скриньки", btnTpl:"Шаблон для друку 1:1 (PDF)", tplHint:"Шаблон для тих, хто випилює деталі вручну: надрукуйте на A4 у повному розмірі, склейте аркуші скотчем і наклейте шаблон на лист.", tplTitle:"Шаблон у масштабі 1:1", tplI1:"Надрукуйте всі сторінки на A4 у режимі «Фактичний розмір» або 100 %. Вимкніть «Припасувати до сторінки».", tplI2:"Виміряйте лінію з позначкою 50 мм угорі кожного аркуша. Вона має бути рівно 50 мм.", tplI3:"Відріжте поле вздовж пунктирної лінії на лівому й верхньому краях аркушів, окрім першого стовпця та першого рядка. Накладіть аркуш на сіре поле сусіднього аркуша так, щоб лінії збіглися, і приклейте скотчем. Сітка нижче показує, де розміщено кожен аркуш.", tplI4:"Наклейте шаблон на лист клеєм-олівцем або аерозольним клеєм. Пиляйте вздовж суцільних ліній. Сірі лінії — це гравіювання, яке можна вирізати або випалити. Просвердліть отвір на кожному кінці довгих пазів, перш ніж випилювати їх.", tplI5:"Літера на кожній деталі така сама, як у списку деталей і в інструкції зі складання.", tplSheet:"Лист {i}: {n} арк., {c} по ширині та {r} по висоті", tplMaking:"Створюємо шаблон …", btnGuide:"Інструкція зі складання (PDF)", guideMaking:"Створюємо інструкцію …", gTitle:"Інструкція зі складання", gIntro:"Як скласти скриньку для різьблення. Розраховуйте приблизно на годину роботи й добу на висихання клею.", gInPack:"У пакунку", gPart:"{n} × {id} – {name} ({w} × {h} мм)", gHw:"2 петлі, 1 замок і гвинти", gGlueItem:"1 маленька пляшечка столярного клею (10 мл)", gTools:"Вам знадобиться", gToolsTxt:"Столярний клей, малярний скотч або невеликі струбцини, волога ганчірка, наждачний папір (зернистість 120 і 180), невелика викрутка та свердло 1,5 мм або тонкий цвях для попередніх отворів.", gSteps:"Крок за кроком", gS1:"Розкладіть деталі й звірте їх зі списком. Літеру кожної деталі видно на кресленні нижче.", gS2:"Спершу складіть скриньку без клею, щоб побачити, як пасують шипи. Якщо надто туго, злегка пошліфуйте бокові грані шипів.", gS3:"Склейте нижню частину: дно (F), довгі стінки (D) і короткі стінки (E). Нанесіть трохи клею на шипи, з’єднайте деталі та зафіксуйте скотчем або струбцинами. Виміряйте діагоналі — вони мають бути однакові. Витріть зайвий клей вологою ганчіркою.", gS4:"Так само склейте кришку: панель кришки (A), довгі стінки (B) і короткі стінки (C).", gSWalls:"Установіть перегородки до крайових планок. Там, де перегородки перетинаються, вони входять одна в одну. Приклейте їх до дна й до стінок.", gSList:"Приклейте крайові планки зсередини вздовж краю нижньої частини та кришки, урівень із краєм.", gSTray:"Окремо склейте знімну скриньку: дно (J), довгі стінки (K) і короткі стінки (L).", gSDry:"Дайте клею висохнути щонайменше годину, перш ніж продовжувати, а краще добу перед шліфуванням.", gSSand:"Зашліфуйте шипи врівень зі стінками, спершу зернистістю 120, потім 180. Шліфуйте вздовж волокон.", gSHw:"Покладіть кришку на нижню частину. Прикрутіть петлі ззаду, а замок спереду. Просвердліть отвори 1,5 мм і використовуйте гвинти не довші за 10 мм.", gSFin:"За бажання обробіть скриньку олією або матовим лаком.", gEnd:"Приємного різьблення! Якщо маєте запитання, пишіть на {mail}.",
 grip:"Прорізи для пальців у коротких стінках", stGrip:"Короткі стінки мають проріз для пальців {dims} мм.", stNoGrip:"Для прорізів немає місця. Вкладний лоток має бути заввишки щонайменше {min} мм.",
 kappSum:"{n} деталей із фанери {t} мм. Загальна площа заготовок {a} м², без пропилів і відходів.",
 finNote:"Усі шипи мають глибину {t} мм, що дорівнює товщині листа. Кожну кромку поділено на непарну кількість однакових поділів, тому шипи симетричні.",
 uMm:" мм", none:"немає", eL:"Уздовж довжини", eB:"Уздовж ширини", eHb:"Кут основи", eHl:"Кут кришки", eTL:"Вкладний лоток, довжина", eTB:"Вкладний лоток, ширина", eTH:"Вкладний лоток, кут"
 },
 ar: {
-kind:"مخطط عمل · جميع القياسات بالمليمتر", title:"صندوق النحت SIGURD", material:"المادة", outer:"من الخارج", inner:"من الداخل", rev:"المراجعة", status:"الحالة", lang:"اللغة",
+kind:"صمّم صندوق النحت الخاص بك · جميع المقاسات بالمليمتر", title:"صندوق النحت SIGURD", material:"المادة", outer:"من الخارج", inner:"من الداخل", rev:"نقطة البداية", status:"الحالة", lang:"اللغة",
 dims:"القياسات", L:"الطول", B:"العرض", H:"الارتفاع", t:"سماكة اللوح", tcommon:"السماكات الشائعة (مم)",
 tHint:"الأصابع والشقوق والفواصل والقياسات الداخلية تتبع سماكة اللوح.",
 applies:"الطول والعرض والارتفاع تخص", outside:"الخارج", inside:"الداخل", lok:"ارتفاع الغطاء", f:"عرض الإصبع، تقريبًا",
@@ -1187,8 +1230,8 @@ hAbout:"حول المخطط",
 about:"من إعداد Reidar Vik باستخدام ClaudeAI. المخطط لا يستخدم الذكاء الاصطناعي أثناء الاستعمال. جميع الحسابات تجري في المتصفح، ولا يُجلب من الإنترنت سوى الخطوط.",
 ver:"الإصدار", date:"التاريخ", change:"التغيير",
 trNote:"النصوص بغير لغة النينوشك ترجمها Claude ولم يراجعها متحدثون أصليون. سجل الإصدارات مكتوب بالنينوشك.",
-hintRev:"جرّب قياسات أخرى هنا. يعود المخطط إلى المراجعة {rev} عند فتحه من جديد.", reset:"العودة إلى المراجعة {rev}", copied:"تم النسخ", phEqual:"متساوية",
-ariaDims:"القياسات كنص", ariaSvg:"رمز SVG لملف القطع", mat:"خشب رقائقي {t} مم", chipDraft:"مسودة", chipTrial:"قياسات تجريبية",
+hintRev:"غيّر المقاسات كما تشاء. «العودة إلى الصندوق القياسي» يعيد كل شيء إلى {dims} مم.", reset:"العودة إلى الصندوق القياسي", copied:"تم النسخ", phEqual:"متساوية",
+ariaDims:"القياسات كنص", ariaSvg:"رمز SVG لملف القطع", mat:"خشب رقائقي {t} مم", chipDraft:"قياسي", chipTrial:"قياسات خاصة",
 roBase:"الارتفاع {h}، من الداخل {i}", roLid:"الارتفاع {h}، من الداخل {i}",
 vFront:"منظر أمامي", vEnd:"منظر من الطرف", vTop:"منظر من الأعلى", vSection:"مقطع طولي", vPlan:"القاعدة من الأعلى", motif:"زخرفة",
 ariaAsm:"تجميع صندوق النحت: {dims} مم من الخارج، الغطاء {lid} مم، القاعدة {base} مم",
@@ -1223,7 +1266,7 @@ dlSaved:"تم حفظ ملف القطع ({name}).", dlDeclined:"أُلغي الت
 dlFail:"تعذّر حفظ الملف هنا. انسخ رمز SVG بالزر، ثم الصقه في ملف نصي باسم {name}.", copyManual:"حدّد الرمز أدناه وانسخه.",
 guide:"توجيه الصينية بشرائط الحافة", stGuide:"في القاعدة يبلغ عرضها {w} مم حتى توجّه الصينية المتحركة.", stLoose:"الصينية المتحركة تقع تحت شرائط الحافة ويمكن أن تنزلق {play} مم إلى كل جانب.", pMl:"شريط حافة طويل، الغطاء", pNl:"شريط حافة قصير، الغطاء", pO:"شريط حافة طويل، القاعدة", pP:"شريط حافة قصير، القاعدة",
 tabman:"ألسنة مخصصة في الجانبين القصيرين", tn:"الألسنة", ta:"طول اللسان", tg:"المسافة", fltn:"عدد الألسنة", flta:"طول اللسان", fltg:"المسافة بين الألسنة", tabHint:"توضع الألسنة في الوسط، ويوزَّع الباقي بالتساوي على الطرفين.", stTabs:"في الجانبين القصيرين {n} ألسنة طول كل منها {a} مم، بينها {g} مم، و{e} مم عند كل طرف.", errTabs:"لا تتسع الألسنة على الجانب القصير: {n} × {a} + {m} × {g} = {sum} مم، لكن المكان المتاح {max} مم إذا بقي {end} مم على الأقل عند كل طرف. يُقسَّم الجانب القصير تلقائيًا حتى تصحّح الأرقام.", finTabs:"للجانبين القصيرين في الصينية المتحركة ألسنة مخصصة. يبيّن الجدول طول اللسان / المسافة.",
-subFing:"وصلات الأصابع", fmode:"تقسيم الحواف", fmAuto:"تلقائي، أقسام متساوية", fmOwn:"مقاسات مخصصة", fw:"عرض الإصبع", fs:"المسافة بين الأصابع", fe:"أقل طول للطرف", fingHint:"مع المقاسات المخصصة توضع الأصابع في وسط كل حافة، ويوزَّع الباقي بالتساوي على الطرفين. الحواف الأقصر من إصبع واحد تُقسَّم تلقائيًا.", play:"الخلوص في الوصلات", xl:"سماحية الصنفرة", fitHint:"الخلوص يجعل الفتحات أكبر من الأصابع دون تغيير مقاسات الصندوق. سماحية الصنفرة تترك الأصابع بارزة قليلًا لتُصنفَر مستوية بعد اللصق.", ref:"مربع المعايرة (0 = بلا)", refHint:"مربع أزرق في طبقة مستقلة في ملف القص. قِسه في برنامج الليزر بعد الاستيراد للتأكد من صحة المقياس، وأطفئ الطبقة قبل القص.", finNoteMan:"عمق كل الأصابع {t} مم، ويساوي سماكة اللوح. مع المقاسات المخصصة يبيّن الجدول عرض الإصبع / المسافة، والأصابع في وسط كل حافة.", finFb:"الحواف الأقصر من إصبع واحد بالمقاسات المخصصة تُقسَّم تلقائيًا.", finPlay:"الفتحات أكبر من الأصابع بمقدار {v} مم في كل وصلة.", finXl:"تبرز الأصابع {v} مم وتُصنفَر مستوية بعد اللصق. تبيّن قائمة القص مقاسات القطع مع السماحية.",
+subFing:"وصلات الأصابع", fmode:"تقسيم الحواف", fmAuto:"تلقائي، أقسام متساوية", fmOwn:"مقاسات مخصصة", fw:"عرض الإصبع", fs:"المسافة بين الأصابع", fe:"أقل طول للطرف", fingHint:"مع المقاسات المخصصة توضع الأصابع في وسط كل حافة، ويوزَّع الباقي بالتساوي على الطرفين. الحواف الأقصر من إصبع واحد تُقسَّم تلقائيًا.", play:"الخلوص في الوصلات الإصبعية", xl:"سماحية الصنفرة", fitHint:"الخلوص يجعل الفتحات أكبر قليلًا من الأصابع لتنزلق القطع معًا بسهولة. لا تتغير مقاسات الصندوق. القيمة 0 تعطي تركيبًا محكمًا وهو الأفضل للصق. ‏0.1–0.2 مم تسهّل التجميع. سماحية الصنفرة تترك الأصابع بارزة قليلًا لتُصنفَر مستوية بعد اللصق.", ref:"مربع المعايرة (0 = بلا)", refHint:"مربع أزرق في طبقة مستقلة في ملف القص. قِسه في برنامج الليزر بعد الاستيراد للتأكد من صحة المقياس، وأطفئ الطبقة قبل القص.", finNoteMan:"عمق كل الأصابع {t} مم، ويساوي سماكة اللوح. مع المقاسات المخصصة يبيّن الجدول عرض الإصبع / المسافة، والأصابع في وسط كل حافة.", finFb:"الحواف الأقصر من إصبع واحد بالمقاسات المخصصة تُقسَّم تلقائيًا.", finPlay:"الفتحات أكبر من الأصابع بمقدار {v} مم في كل وصلة.", finXl:"تبرز الأصابع {v} مم وتُصنفَر مستوية بعد اللصق. تبيّن قائمة القص مقاسات القطع مع السماحية.",
 hGrav:"النقش", lgText:"نص على الغطاء", gText:"انقش نصًا على الغطاء", gWl:"كلمة «صندوق النحت» باللغة", gWord:"النص", gF1:"الخط", gCaps:"أحرف كبيرة", gName:"الاسم", gF2:"خط الاسم", lgImg:"الصور", gsShort:"الجانبان القصيران", gShort:"صورة على الجانبين القصيرين", gUpOther:"رفع صورة أخرى", gSize:"الحجم", gReset:"استخدام الصورة الافتراضية", gsLong:"الجانبان الطويلان", gUp:"رفع صورة", gLw:"النقش على", gLw2:"الجانبين الطويلين", gLw1:"جانب طويل واحد", gDel:"إزالة الصورة", gsTop:"الغطاء", gTp:"الموضع", gTpV:"يسار النص", gTpH:"يمين النص", lgAbout:"عن النقش", gH1:"يُحوَّل النص والصور إلى صور رمادية بدقة 10 نقاط لكل مليمتر، وتوضع في الطبقة «graver» في ملف القص قبل خطوط القص. اللون الأبيض لا يُنقش.", gH2:"كل شيء في الوسط افتراضيًا. تُوضع الصور على الجوانب القصيرة والطويلة في وسط الجانب كله بما فيه جزء الغطاء، وتُقسَم عند الوصلة بين الغطاء والقاعدة. الأسهم تحرّك 1 مم في كل مرة؛ x نحو اليمين وy نحو الأعلى.", gH3:"الصور التي ترفعها تبقى في المتصفح ولا تُحفَظ.", fSerif:"خط النظام بزوائد", fSans:"خط النظام بلا زوائد", gDefault:"الصورة الافتراضية: مخاريط جار الماء", gFile:"تم الرفع: {n}", gNone:"لا توجد صورة", gBad:"تعذّرت قراءة الصورة، أو أنها بيضاء بالكامل.", phName:"مثلًا Sigurd", stGravTop:"سيكون النص على الغطاء {w} × {h} مم.", stGravTopImg:"ستكون الصورة على الغطاء {w} × {h} مم.", stGravShort:"ستكون الصورة على الجانبين القصيرين {w} × {h} مم: {l} مم على الغطاء و{b} مم على القاعدة.", stGravLong:"ستكون الصورة على الجانبين الطويلين {w} × {h} مم: {l} مم على الغطاء و{b} مم على القاعدة.", stGravNone:"لم يُختَر أي نقش.",
 gResetAll:"الرجوع إلى الافتراضي", gsBot:"الجهة السفلية", gTsz:"حجم النص", gMvT:"تحريك النص (مم)", gMvI:"تحريك الصورة (مم)", gMvL:"تحريك الختم (مم)", gMid:"توسيط", gsTopImg:"صورة على الغطاء", gsShortTxt:"نص على الجانبين القصيرين", gBot:"نص على الجهة السفلية", gsLogo:"الختم على الجهة السفلية", gResetLogo:"استخدام ختم Gerhardson", gNameHint:"يمكن كتابة الاسم بأي نظام كتابة، مثل اللاتيني والسيريلي والعربي والياباني والصيني. إذا لم يحتوِ الخط على حرف، يُكتب بخط يحتويه.", ov:"الجانبان القصيران فوق الحافة", rr:"التدوير في الأعلى", vBottom:"الجهة السفلية من الأسفل", gLogoDef:"الافتراضي: ختم Gerhardson", scLatn:"اللاتينية", scCyrl:"السيريلية", scArab:"العربية", scCjk:"اليابانية والصينية", snLatn:"لاتيني", snCyrl:"سيريلي", snArab:"عربي", scAll:"كل أنظمة الكتابة", gFb:"الخط «{f}» لا يحتوي على الحروف {s}. ستُكتب بخط آخر.", stGItem:"{what} {w} × {h} مم", stGFace:"{face}: {list}{seam}.", stGSeam:"، منها {l} مم على الغطاء و{b} مم على القاعدة", stGClip:"{face}: جزء يخرج عن الجانب ولن يُنقش.", gf_top:"الغطاء", gf_short:"الجانبان القصيران", gf_long:"الجانبان الطويلان", gf_bottom:"الجهة السفلية", gwImg:"صورة", gwText:"نص", gwLogo:"ختم", stOv:"يرتفع الجانبان القصيران {ov} مم فوق الحافة، مع تدوير {r} مم في الأعلى.",
 mach:"آلة الليزر", machOwn:"مساحة عمل مخصصة",
@@ -1232,13 +1275,15 @@ gOutl:"المخطط كطبقة مستقلة", gH6:"يحصل ملف القص عل
 plate:"المادة واللوح", plHint:"الألواح التي تقص منها Gerhardson AS. يستخدم التوزيع الأصغر من اللوح ومساحة العمل. اختر مادتك الخاصة إذا كنت تقص بنفسك على لوح آخر.", plBirch:"خشب البتولا الرقائقي", plPoplar:"خشب الحور الرقائقي", plOwn:"مادة خاصة (مساحة العمل كاملة)", matBirch:"خشب البتولا الرقائقي {t} مم", matPoplar:"خشب الحور الرقائقي {t} مم", tbPris:"السعر", hPris:"السعر والطلب", glue:"إضافة كمية من الغراء (10 مل)", prOpp:"التجهيز والمعالجة والتغليف", prMat:"المادة: {n} × {plate}", prLaser:"القص والنقش بالليزر، حوالي {min} دقيقة", prBeslag:"مفصلتان وقفل واحد مع البراغي", prLim:"كمية الغراء", prPack:"علبة وحشوة", prSum:"المجموع الفرعي", prFrakt:"الشحن داخل النرويج (Norgespakke liten)", prMva:"ضريبة القيمة المضافة {p} %", prTot:"الإجمالي", prNoMva:"شركة Gerhardson AS غير مسجلة في ضريبة القيمة المضافة، لذا لا يشمل السعر هذه الضريبة.", prOwn:"اختر أحد ألواح Gerhardson AS ضمن «المادة واللوح» للحصول على سعر تقديري. مع مادتك الخاصة يمكنك تنزيل ملفات القص والقص بنفسك.", prBig:"لا تتسع القطع على اللوح. اختر لوحًا أكبر أو صغّر الصندوق.", prNote:"السعر تقديري. يرد السعر النهائي في التأكيد من Gerhardson AS، ولا تدفع إلا بعد استلامه.", prShip:"يُشحن الصندوق مفككًا ومسطحًا مع مفصلتين وقفل وبراغٍ.", prShipLim:"مرفق زجاجة صغيرة من غراء الخشب.", prAsm:"الصق الوصلات الإصبعية واجمع الجزء السفلي والغطاء. عندما يجف الغراء، صنفر الحواف وثبّت المفصلتين والقفل بالبراغي.", prCa:"حوالي {v}",
 btnOrder:"اطلب الصندوق", oNoPrice:"اختر لوحًا من قائمة الأسعار لتتمكن من الطلب.", oTitle:"الطلب", oIntro:"أدخل بياناتك. تؤكد Gerhardson AS السعر النهائي وموعد التسليم قبل أن تدفع عبر Vipps. نشحن حاليًا داخل النرويج فقط.", oEmail:"البريد الإلكتروني", oPhone:"الهاتف", oAddr:"العنوان", oZip:"الرمز البريدي", oCity:"المدينة", oMsg:"رسالة (اختياري)", oAccept:"أفهم أن السعر تقديري، وأن الطلب لا يصبح ملزمًا إلا بعد موافقتي على التأكيد من Gerhardson AS.", oSend:"أرسل الطلب", oCancel:"إلغاء", oDone:"شكرًا على طلبك!", oStep1:"نزّل حزمة الطلب (ملف PDF وملفات القص في ملف zip واحد).", oStep2:"افتح البريد الإلكتروني وأرفق الملف.", oDl:"نزّل حزمة الطلب", oDlCopy:"نزّل نسخة من الطلب", oMail:"افتح رسالة إلى Gerhardson AS", oCopy:"انسخ نص الطلب", oClose:"إغلاق", oSummary:"{dims} مم، {plate}. السعر حوالي {pris}.", oSending:"جارٍ تجهيز الطلب …", oReq:"يرجى تعبئة: {f}.", oEmailBad:"تحقق من عنوان البريد الإلكتروني.", oAcceptReq:"ضع علامة لتأكيد أنك قرأت الشرط.", oNum:"رقم الطلب: {n}", oSent:"أُرسل الطلب إلى Gerhardson AS. ستصلك عبر البريد الإلكتروني رسالة تأكيد بالسعر النهائي وطلب دفع.", oManual:"حزمة الطلب جاهزة. أرسلها إلى {mail} هكذا:", oFail:"تعذّر إرسال الطلب تلقائيًا.", oBuildFail:"تعذّر تجهيز الطلب. حاول مرة أخرى.",
 pdfGWord:"النص على الغطاء: {v}", pdfGName:"الاسم على الغطاء: {v}", pdfGShort:"النص على الجانبين القصيرين: {v}", pdfGBottom:"النص على القاعدة: {v}", pdfImgLong:"صورة خاصة على الجانبين الطويلين.", pdfImgTop:"صورة خاصة على الغطاء.", pdfImgShort:"صورة خاصة على الجانبين القصيرين.", pdfImgBottom:"صورة خاصة على القاعدة.", pdfDims:"الأبعاد الخارجية {dims} مم، ارتفاع الغطاء {lok} مم.", pdfPlate:"اللوح: {v} ({n} قطعة)", pdfCustomer:"العميل", pdfMsg:"الرسالة", pdfBox:"الصندوق", pdfPrice:"السعر التقديري", pdfNext:"الخطوات التالية", pdfGlue:"كمية الغراء: {v}", pdfYes:"نعم", pdfNo:"لا", pdfEmail:"البريد الإلكتروني: {v}", pdfPhone:"الهاتف: {v}", pdfPage:"{nr} · صفحة {i} من {n}", pdfNext1:"تراجع Gerhardson AS الطلب وترسل إلى بريدك الإلكتروني تأكيدًا بالسعر النهائي وموعد التسليم.", pdfNext2:"تدفع عبر Vipps بعد موافقتك على التأكيد. يُقص الصندوق ويُشحن بعد استلام الدفعة.",
+flplay:"الخلوص في الوصلات الإصبعية",
+revStd:"الصندوق القياسي", btnSave:"حفظ التصميم", btnOpen:"فتح تصميم", designHint:"احفظ التصميم في ملف وافتحه لاحقًا. يمكن أيضًا فتح ملف الطلب (bestilling-….json).", openOk:"تم فتح التصميم.", openBad:"تعذّرت قراءة الملف. اختر ملف .json من Spikkeboksen.", btnKerf:"تنزيل قطعة اختبار (SVG)", kerfHint:"اقطع قطعة الاختبار من اللوح نفسه قبل قص الصندوق. أدخل قطعة من اللوح في شقوق المشط: الرقم تحت الشق الذي تثبت فيه القطعة دون أن تكون ضيقة جدًا هو عرض القص الذي تكتبه. المربع 20 × 20 مم دون تعويض، لذا فإن عرض القص يساوي 20 ناقص ما تقيسه. يُظهر اختبار الأصابع مدى ملاءمة الوصلات مع إعداداتك.", kerfComb:"عرض القص بالمليمتر، اللوح {t} مم", kerfFinger:"اختبار الأصابع: عرض القص {k} مم، الخلوص {p} مم", h3d:"الصندوق ثلاثي الأبعاد", cap3d:"اسحب بالفأرة أو بإصبعك لتدوير الصندوق. تعمل مفاتيح الأسهم أيضًا عند تحديد الصورة. التقسيمات الداخلية وأشرطة الحواف غير معروضة في العرض ثلاثي الأبعاد.", b3dOpen:"افتح الغطاء", b3dClose:"أغلق الغطاء", b3dReset:"إعادة ضبط العرض", aria3d:"عرض ثلاثي الأبعاد للصندوق", btnTpl:"قالب للطباعة بمقياس 1:1 (PDF)", tplHint:"القالب لمن يريد نشر القطع يدويًا: اطبعه على ورق A4 بالحجم الكامل، وألصق الأوراق معًا، ثم ألصق القالب على اللوح.", tplTitle:"قالب بمقياس 1:1", tplI1:"اطبع جميع الصفحات على A4 بخيار «الحجم الفعلي» أو 100 %. أوقف خيار «ملاءمة الصفحة».", tplI2:"قِس الخط المكتوب عليه 50 مم أعلى كل ورقة. يجب أن يكون طوله 50 مم بالضبط.", tplI3:"قص الهامش على طول الخط المتقطع في الحافتين اليسرى والعليا للأوراق، باستثناء العمود الأول والصف الأول. ضع الورقة فوق المنطقة الرمادية في الورقة المجاورة حتى تلتقي الخطوط، ثم ألصقها. تُظهر الشبكة أدناه مكان كل ورقة.", tplI4:"ألصق القالب على اللوح بقلم لاصق أو بغراء رذاذ. انشر على طول الخطوط المتصلة. الخطوط الرمادية هي النقش، ويمكنك حفره أو حرقه. اثقب ثقبًا في كل طرف من الفتحات الطويلة قبل نشرها.", tplI5:"الحرف على كل قطعة هو نفسه في قائمة القطع وفي دليل التجميع.", tplSheet:"اللوح {i}: {n} أوراق، {c} في العرض و{r} في الارتفاع", tplMaking:"جارٍ إعداد القالب …", btnGuide:"دليل التجميع (PDF)", guideMaking:"جارٍ إعداد الدليل …", gTitle:"دليل التجميع", gIntro:"هكذا تجمع صندوق النحت. احسب نحو ساعة من العمل ويومًا لجفاف الغراء.", gInPack:"في العبوة", gPart:"{n} × {id} – {name} ({w} × {h} مم)", gHw:"مفصلتان وقفل واحد وبراغٍ", gGlueItem:"زجاجة صغيرة من غراء الخشب (10 مل)", gTools:"ستحتاج إلى", gToolsTxt:"غراء خشب، شريط لاصق ورقي أو مشابك صغيرة، قطعة قماش رطبة، ورق صنفرة (خشونة 120 و180)، مفك صغير، ومثقاب 1.5 مم أو مسمار رفيع للثقوب التمهيدية.", gSteps:"خطوة بخطوة", gS1:"ضع القطع أمامك وطابقها مع القائمة. حرف كل قطعة موضح في الرسم أدناه.", gS2:"اجمع الصندوق أولًا دون غراء لترى كيف تتطابق الأصابع. إن كان ضيقًا جدًا فصنفر جوانب الأصابع قليلًا.", gS3:"الصق الجزء السفلي: القاعدة (F) والجانبين الطويلين (D) والجانبين القصيرين (E). ضع قليلًا من الغراء على الأصابع، واجمع القطع وثبتها بشريط لاصق أو مشابك. قِس القطرين، فيجب أن يكونا متساويين. امسح الغراء الزائد بقطعة قماش رطبة.", gS4:"الصق الغطاء بالطريقة نفسها: لوح الغطاء (A) والجانبين الطويلين (B) والجانبين القصيرين (C).", gSWalls:"ركّب الفواصل قبل أشرطة الحواف. حيث تتقاطع الفواصل تتداخل في بعضها. الصقها في القاعدة وعلى الجوانب.", gSList:"الصق أشرطة الحواف من الداخل على طول حافة الجزء السفلي والغطاء، مستوية مع الحافة.", gSTray:"الصق الصندوق المنفصل وحده: القاعدة (J) والجانبين الطويلين (K) والجانبين القصيرين (L).", gSDry:"اترك الغراء يجف ساعة على الأقل قبل المتابعة، ويفضل يومًا كاملًا قبل الصنفرة.", gSSand:"صنفر الأصابع لتستوي مع الجوانب، أولًا بخشونة 120 ثم 180. صنفر باتجاه الألياف.", gSHw:"ضع الغطاء على الجزء السفلي. ثبّت المفصلتين في الخلف والقفل في الأمام. اثقب ثقوبًا تمهيدية بقطر 1.5 مم، واستخدم براغي لا يزيد طولها عن 10 مم.", gSFin:"إن شئت، يمكنك معالجة الصندوق بالزيت أو بورنيش غير لامع.", gEnd:"نحتًا ممتعًا! إذا كانت لديك أسئلة فراسلنا على {mail}.",
 grip:"فتحات إمساك في الجانبين القصيرين", stGrip:"في كل جانب قصير فتحة إمساك بقياس {dims} مم.", stNoGrip:"لا يوجد مكان لفتحات الإمساك. يجب ألا يقل ارتفاع الصينية المتحركة عن {min} مم.",
 kappSum:"{n} قطعة من خشب رقائقي بسماكة {t} مم. إجمالي مساحة القطع الخام {a} م²، دون فاقد النشر والهدر.",
 finNote:"عمق كل الأصابع {t} مم، ويساوي سماكة اللوح. كل حافة مقسمة إلى عدد فردي من الأقسام المتساوية، فتكون الأصابع متناظرة.",
 uMm:" مم", none:"لا يوجد", eL:"على امتداد الطول", eB:"على امتداد العرض", eHb:"زاوية القاعدة", eHl:"زاوية الغطاء", eTL:"الصينية المتحركة، الطول", eTB:"الصينية المتحركة، العرض", eTH:"الصينية المتحركة، الزاوية"
 },
 ja: {
-kind:"作業用スケッチ · 寸法はすべて mm", title:"木彫り箱 SIGURD", material:"材料", outer:"外寸", inner:"内寸", rev:"改訂", status:"状態", lang:"言語",
+kind:"自分の木彫り箱をデザイン · 寸法はすべて mm", title:"木彫り箱 SIGURD", material:"材料", outer:"外寸", inner:"内寸", rev:"基準", status:"状態", lang:"言語",
 dims:"寸法", L:"長さ", B:"幅", H:"高さ", t:"板厚", tcommon:"よく使う板厚 (mm)",
 tHint:"フィンガー、溝、仕切り、内寸は板厚に合わせて変わります。",
 applies:"長さ・幅・高さの基準", outside:"外側", inside:"内側", lok:"ふたの高さ", f:"フィンガー幅（約）",
@@ -1273,8 +1318,8 @@ hAbout:"このスケッチについて",
 about:"Reidar Vik が ClaudeAI を使って作成しました。使用中に AI は使いません。計算はすべてブラウザー内で行い、インターネットから取得するのはフォントだけです。",
 ver:"バージョン", date:"日付", change:"変更",
 trNote:"ニーノシュク以外の言語の文章は Claude が翻訳したもので、母語話者による確認は受けていません。バージョン履歴はニーノシュクのままです。",
-hintRev:"ここで別の寸法を試せます。開き直すとスケッチは改訂 {rev} に戻ります。", reset:"改訂 {rev} に戻す", copied:"コピーしました", phEqual:"均等",
-ariaDims:"寸法のテキスト", ariaSvg:"カットファイルの SVG コード", mat:"合板 {t} mm", chipDraft:"下書き", chipTrial:"試しの寸法",
+hintRev:"寸法は自由に変更できます。「標準の箱に戻す」ですべて {dims} mm に戻ります。", reset:"標準の箱に戻す", copied:"コピーしました", phEqual:"均等",
+ariaDims:"寸法のテキスト", ariaSvg:"カットファイルの SVG コード", mat:"合板 {t} mm", chipDraft:"標準", chipTrial:"自分の寸法",
 roBase:"高さ {h}、内側 {i}", roLid:"高さ {h}、内側 {i}",
 vFront:"正面図", vEnd:"側面図（端から）", vTop:"上面図", vSection:"縦断面", vPlan:"本体を上から見た図", motif:"図柄",
 ariaAsm:"木彫り道具箱の組立図: 外寸 {dims} mm、ふた {lid} mm、本体 {base} mm",
@@ -1309,7 +1354,7 @@ dlSaved:"カットファイルを保存しました（{name}）。", dlDeclined:
 dlFail:"ここではファイルを保存できませんでした。ボタンで SVG コードをコピーし、{name} という名前のテキストファイルに貼り付けてください。", copyManual:"下のコードを選択してコピーしてください。",
 guide:"縁補強材でトレーを位置決めする", stGuide:"本体側は幅 {w} mm にして、取り外しトレーがずれないようにしています。", stLoose:"取り外しトレーは縁補強材より下にあり、左右それぞれ {play} mm 動きます。", pMl:"縁補強材（長）ふた", pNl:"縁補強材（短）ふた", pO:"縁補強材（長）本体", pP:"縁補強材（短）本体",
 tabman:"短側板のタブを指定", tn:"タブ数", ta:"タブの長さ", tg:"間隔", fltn:"タブ数", flta:"タブの長さ", fltg:"タブ間の間隔", tabHint:"タブは中央に配置され、残りは両端に均等に振り分けられます。", stTabs:"短側板には長さ {a} mm のタブが {n} 個、間隔 {g} mm、両端に各 {e} mm あります。", errTabs:"短側板にタブが収まりません: {n} × {a} + {m} × {g} = {sum} mm ですが、両端に最低 {end} mm 残すと使えるのは {max} mm です。数値を直すまで短側板は自動分割になります。", finTabs:"取り外しトレーの短側板は指定したタブを使います。表にはタブの長さ / 間隔を示します。",
-subFing:"フィンガージョイント", fmode:"辺の分割", fmAuto:"自動（等分割）", fmOwn:"寸法を指定", fw:"フィンガー幅", fs:"フィンガー間の間隔", fe:"端部の最小長さ", fingHint:"寸法を指定すると、フィンガーは各辺の中央に配置され、残りは両端に均等に振り分けられます。フィンガー1個分に満たない辺は自動分割になります。", play:"ジョイントの遊び", xl:"研磨代", fitHint:"遊びを入れると、箱の寸法を変えずに穴がフィンガーより大きくなります。研磨代を入れるとフィンガーが少し出るので、接着後に面一に研磨できます。", ref:"確認用の正方形（0 = なし）", refHint:"カットファイルの別レイヤーに青い正方形を入れます。インポート後にレーザーソフトで測ってスケールを確認し、カット前にそのレイヤーをオフにしてください。", finNoteMan:"フィンガーの深さはすべて {t} mm で、板厚と同じです。寸法指定では表にフィンガー幅 / 間隔を示し、フィンガーは各辺の中央に配置されます。", finFb:"指定寸法でフィンガー1個分に満たない辺は自動分割になっています。", finPlay:"各ジョイントで穴がフィンガーより {v} mm 大きくなっています。", finXl:"フィンガーは {v} mm 出ているので、接着後に面一に研磨します。部材表は研磨代を含む寸法です。",
+subFing:"フィンガージョイント", fmode:"辺の分割", fmAuto:"自動（等分割）", fmOwn:"寸法を指定", fw:"フィンガー幅", fs:"フィンガー間の間隔", fe:"端部の最小長さ", fingHint:"寸法を指定すると、フィンガーは各辺の中央に配置され、残りは両端に均等に振り分けられます。フィンガー1個分に満たない辺は自動分割になります。", play:"フィンガージョイントの遊び", xl:"研磨代", fitHint:"遊びを入れると穴がフィンガーより少し大きくなり、部品を組みやすくなります。箱の寸法は変わりません。0 はきつめのはめ合いで、接着に最適です。0.1〜0.2 mm で組み立てが楽になります。研磨代を入れるとフィンガーが少し出るので、接着後に面一に研磨できます。", ref:"確認用の正方形（0 = なし）", refHint:"カットファイルの別レイヤーに青い正方形を入れます。インポート後にレーザーソフトで測ってスケールを確認し、カット前にそのレイヤーをオフにしてください。", finNoteMan:"フィンガーの深さはすべて {t} mm で、板厚と同じです。寸法指定では表にフィンガー幅 / 間隔を示し、フィンガーは各辺の中央に配置されます。", finFb:"指定寸法でフィンガー1個分に満たない辺は自動分割になっています。", finPlay:"各ジョイントで穴がフィンガーより {v} mm 大きくなっています。", finXl:"フィンガーは {v} mm 出ているので、接着後に面一に研磨します。部材表は研磨代を含む寸法です。",
 hGrav:"彫刻", lgText:"ふたの文字", gText:"ふたに文字を彫る", gWl:"「木彫り箱」の言語", gWord:"文字", gF1:"フォント", gCaps:"大文字", gName:"名前", gF2:"名前のフォント", lgImg:"画像", gsShort:"短側板", gShort:"両方の短側板に画像", gUpOther:"別の画像をアップロード", gSize:"サイズ", gReset:"標準画像を使う", gsLong:"長側板", gUp:"画像をアップロード", gLw:"彫る面", gLw2:"両方の長側板", gLw1:"片方の長側板", gDel:"画像を削除", gsTop:"ふた", gTp:"位置", gTpV:"文字の左", gTpH:"文字の右", lgAbout:"彫刻について", gH1:"文字と画像は 1 mm あたり 10 ドットのグレースケール画像に変換され、カットファイルの「graver」レイヤーにカット線より前に入ります。白は彫られません。", gH2:"すべて標準で中央に配置されます。短側板と長側板の画像は、ふた部分を含む側面全体の中央に置かれ、ふたと本体の継ぎ目で分割されます。矢印は 1 mm ずつ動かします。x は右、y は上です。", gH3:"アップロードした画像はブラウザ内にとどまり、保存されません。", fSerif:"システムフォント（明朝体）", fSans:"システムフォント（ゴシック体）", gDefault:"標準画像：ハンノキの実", gFile:"アップロード済み：{n}", gNone:"画像なし", gBad:"画像を読み込めないか、全体が白です。", phName:"例：Sigurd", stGravTop:"ふたの文字は {w} × {h} mm になります。", stGravTopImg:"ふたの画像は {w} × {h} mm になります。", stGravShort:"短側板の画像は {w} × {h} mm で、ふたに {l} mm、本体に {b} mm かかります。", stGravLong:"長側板の画像は {w} × {h} mm で、ふたに {l} mm、本体に {b} mm かかります。", stGravNone:"彫刻は選択されていません。",
 gResetAll:"標準に戻す", gsBot:"底面", gTsz:"文字サイズ", gMvT:"文字を移動 (mm)", gMvI:"画像を移動 (mm)", gMvL:"マークを移動 (mm)", gMid:"中央に戻す", gsTopImg:"ふたの画像", gsShortTxt:"短側板の文字", gBot:"底面の文字", gsLogo:"底面のマーク", gResetLogo:"Gerhardson のマークを使う", gNameHint:"名前はラテン文字、キリル文字、アラビア文字、日本語、中国語など、どの文字でも書けます。フォントにない文字は、その文字を含むフォントで書かれます。", ov:"短側板の縁からの高さ", rr:"上部の角の丸み", vBottom:"底面（下から見た図）", gLogoDef:"標準：Gerhardson のマーク", scLatn:"ラテン", scCyrl:"キリル", scArab:"アラビア", scCjk:"日本語・中国語", snLatn:"ラテン", snCyrl:"キリル", snArab:"アラビア", scAll:"すべての文字", gFb:"「{f}」には{s}の文字がありません。別のフォントで書かれます。", stGItem:"{what} {w} × {h} mm", stGFace:"{face}：{list}{seam}。", stGSeam:"（ふたに {l} mm、本体に {b} mm）", stGClip:"{face}：側面からはみ出した部分は彫られません。", gf_top:"ふた", gf_short:"短側板", gf_long:"長側板", gf_bottom:"底面", gwImg:"画像", gwText:"文字", gwLogo:"マーク", stOv:"短側板は縁から {ov} mm 高く、上の角に {r} mm の丸みがあります。",
 mach:"レーザー加工機", machOwn:"作業エリアを指定",
@@ -1318,13 +1363,15 @@ gOutl:"輪郭を別レイヤーにする", gH6:"カットファイルには、�
 plate:"材料と板", plHint:"Gerhardson AS が切り出す板です。配置には板と作業エリアの小さい方が使われます。別の板で自分で切る場合は「自分の材料」を選んでください。", plBirch:"バーチ合板", plPoplar:"ポプラ合板", plOwn:"自分の材料（作業エリア全体）", matBirch:"バーチ合板 {t} mm", matPoplar:"ポプラ合板 {t} mm", tbPris:"価格", hPris:"価格と注文", glue:"接着剤（10 ml）を付ける", prOpp:"準備・作業・梱包", prMat:"材料：{n} × {plate}", prLaser:"レーザー切断と彫刻、約 {min} 分", prBeslag:"蝶番 2 個と留め金 1 個（ねじ付き）", prLim:"接着剤", prPack:"箱と緩衝材", prSum:"小計", prFrakt:"ノルウェー国内送料（Norgespakke liten）", prMva:"付加価値税 {p} %", prTot:"合計", prNoMva:"Gerhardson AS は付加価値税の登録事業者ではないため、価格に付加価値税は含まれません。", prOwn:"概算価格を出すには「材料と板」で Gerhardson AS の板を選んでください。自分の材料なら、カットファイルをダウンロードして自分で切れます。", prBig:"部品が板に収まりません。大きい板を選ぶか、箱を小さくしてください。", prNote:"価格は概算です。最終価格は Gerhardson AS からの確認に記載され、受け取ってから支払います。", prShip:"箱は蝶番 2 個、留め金、ねじと一緒に平たく梱包して発送されます。", prShipLim:"木工用接着剤の小瓶が付きます。", prAsm:"フィンガージョイントを接着し、本体とふたを組み立てます。接着剤が乾いたら角を研磨し、蝶番と留め金をねじで取り付けます。", prCa:"約 {v}",
 btnOrder:"この箱を注文する", oNoPrice:"注文するには価格表から板を選んでください。", oTitle:"注文", oIntro:"お客様の情報を入力してください。Vipps でお支払いいただく前に、Gerhardson AS が最終価格と納期を確認してお知らせします。現在はノルウェー国内のみ発送しています。", oEmail:"メール", oPhone:"電話", oAddr:"住所", oZip:"郵便番号", oCity:"市町村", oMsg:"メッセージ（任意）", oAccept:"価格は概算であり、Gerhardson AS からの確認を承認した時点で注文が確定することを理解しました。", oSend:"注文を送信", oCancel:"キャンセル", oDone:"ご注文ありがとうございます！", oStep1:"注文パッケージ（PDF とカットファイルをまとめた zip ファイル）をダウンロードします。", oStep2:"メールを開いてファイルを添付します。", oDl:"注文パッケージをダウンロード", oDlCopy:"注文の控えをダウンロード", oMail:"Gerhardson AS へのメールを開く", oCopy:"注文内容をコピー", oClose:"閉じる", oSummary:"{dims} mm、{plate}。価格 約 {pris}。", oSending:"注文を準備しています …", oReq:"入力してください：{f}。", oEmailBad:"メールアドレスを確認してください。", oAcceptReq:"条件を読んだことを確認するにはチェックを入れてください。", oNum:"注文番号：{n}", oSent:"注文を Gerhardson AS に送信しました。最終価格と支払い依頼を記載した確認メールが届きます。", oManual:"注文パッケージの準備ができました。次の手順で {mail} に送ってください。", oFail:"注文を自動で送信できませんでした。", oBuildFail:"注文を準備できませんでした。もう一度お試しください。",
 pdfGWord:"ふたの文字：{v}", pdfGName:"ふたの名前：{v}", pdfGShort:"短い側面の文字：{v}", pdfGBottom:"底面の文字：{v}", pdfImgLong:"長い側面に自分の画像。", pdfImgTop:"ふたに自分の画像。", pdfImgShort:"短い側面に自分の画像。", pdfImgBottom:"底面に自分の画像。", pdfDims:"外寸 {dims} mm、ふたの高さ {lok} mm。", pdfPlate:"板：{v}（{n} 枚）", pdfCustomer:"お客様", pdfMsg:"メッセージ", pdfBox:"箱", pdfPrice:"概算価格", pdfNext:"今後の流れ", pdfGlue:"接着剤：{v}", pdfYes:"あり", pdfNo:"なし", pdfEmail:"メール：{v}", pdfPhone:"電話：{v}", pdfPage:"{nr} · {i} / {n} ページ", pdfNext1:"Gerhardson AS が注文を確認し、最終価格と納期を記載した確認をメールでお送りします。", pdfNext2:"確認を承認したあと Vipps でお支払いください。入金を確認してから箱を切り出して発送します。",
+flplay:"フィンガージョイントの遊び",
+revStd:"標準の箱", btnSave:"デザインを保存", btnOpen:"デザインを開く", designHint:"デザインをファイルに保存して、あとで開くことができます。注文ファイル (bestilling-….json) も開けます。", openOk:"デザインを開きました。", openBad:"ファイルを読み込めませんでした。Spikkeboksen の .json ファイルを選んでください。", btnKerf:"テストピースをダウンロード (SVG)", kerfHint:"箱を切る前に、同じ板からテストピースを切ります。板の端材をくしの溝に差し込みます。きつすぎずにしっかり止まる溝の下の数字が、入力するカーフ幅です。四角形は補正なしの 20 × 20 mm なので、カーフ幅は 20 から測った値を引いたものです。フィンガーテストで、今の設定でのはまり具合がわかります。", kerfComb:"カーフ幅 (mm)、板 {t} mm", kerfFinger:"フィンガーテスト：カーフ幅 {k} mm、遊び {p} mm", h3d:"箱の 3D 表示", cap3d:"マウスや指でドラッグすると箱を回せます。画像を選択していれば矢印キーも使えます。内部の仕切りと縁材は 3D には表示されません。", b3dOpen:"ふたを開ける", b3dClose:"ふたを閉じる", b3dReset:"表示をリセット", aria3d:"箱の 3D 表示", btnTpl:"印刷用型紙 1:1 (PDF)", tplHint:"手で部品を切り出す人のための型紙です。A4 に実寸で印刷し、紙をテープでつないで板に貼ってください。", tplTitle:"原寸 1:1 の型紙", tplI1:"すべてのページを A4 に「実際のサイズ」または 100 % で印刷します。「ページに合わせる」はオフにします。", tplI2:"各ページ上部の 50 mm の線を測ります。ちょうど 50 mm でなければなりません。", tplI3:"最初の列と最初の行を除き、各ページの左端と上端の破線に沿って余白を切り取ります。線が合うように隣のページの灰色の部分に重ね、テープで留めます。下の格子で各ページの位置がわかります。", tplI4:"スティックのりかスプレーのりで型紙を板に貼ります。実線に沿ってのこぎりで切ります。灰色の線は彫刻で、彫るか焼き付けることができます。長穴は両端に穴をあけてから切り抜きます。", tplI5:"各部品の文字は、部品リストと組立説明書の文字と同じです。", tplSheet:"板 {i}：{n} 枚、横 {c} 枚 × 縦 {r} 枚", tplMaking:"型紙を作成しています …", btnGuide:"組立説明書 (PDF)", guideMaking:"説明書を作成しています …", gTitle:"組立説明書", gIntro:"木彫り箱の組み立て方です。作業に約 1 時間、接着剤の乾燥に 1 日かかります。", gInPack:"同梱物", gPart:"{n} × {id} – {name} ({w} × {h} mm)", gHw:"蝶番 2 個、留め金 1 個、ねじ", gGlueItem:"木工用接着剤の小瓶 1 本 (10 ml)", gTools:"必要なもの", gToolsTxt:"木工用接着剤、マスキングテープまたは小さなクランプ、湿った布、紙やすり (120 番と 180 番)、小さなドライバー、下穴用の 1.5 mm ドリルまたは細い釘。", gSteps:"手順", gS1:"部品を並べてリストと照合します。各部品の文字は下の図に示してあります。", gS2:"まず接着剤なしで組み立て、フィンガーのはまり具合を確認します。きつすぎる場合はフィンガーの側面を軽く研磨します。", gS3:"本体を接着します：底板 (F)、長い側板 (D)、短い側板 (E)。フィンガーに少量の接着剤を塗って組み、テープかクランプで固定します。対角線を測り、同じ長さか確かめます。はみ出た接着剤は湿った布でふき取ります。", gS4:"ふたも同じように接着します：天板 (A)、長い側板 (B)、短い側板 (C)。", gSWalls:"縁材より先に仕切りを入れます。仕切りが交差する所は互いにかみ合います。底と側面に接着します。", gSList:"縁材を本体とふたの内側の縁に沿って、縁と面一になるように接着します。", gSTray:"中箱は別に接着します：底板 (J)、長い側板 (K)、短い側板 (L)。", gSDry:"先に進む前に少なくとも 1 時間、研磨する前にはできれば 1 日、接着剤を乾かします。", gSSand:"フィンガーを側面と面一に研磨します。まず 120 番、次に 180 番で、木目に沿って研磨します。", gSHw:"ふたを本体にのせます。蝶番を後ろに、留め金を前にねじで取り付けます。1.5 mm で下穴をあけ、長さ 10 mm 以下のねじを使います。", gSFin:"お好みで、オイルかつや消しのニスで仕上げてください。", gEnd:"木彫りを楽しんでください！ご質問は {mail} までメールでどうぞ。",
 grip:"短側板に指掛け用の長穴", stGrip:"短側板には {dims} mm の指掛け用の長穴があります。", stNoGrip:"指掛け用の長穴を入れる余裕がありません。取り外しトレーの高さは {min} mm 以上必要です。",
 kappSum:"{t} mm 合板の部品 {n} 個。板取り面積の合計 {a} m²（切りしろと端材を除く）。",
 finNote:"フィンガーの深さはすべて {t} mm で、板厚と同じです。各辺は奇数個の等しい区分に分けるので、フィンガーは左右対称になります。",
 none:"なし", eL:"長さ方向", eB:"幅方向", eHb:"本体の角", eHl:"ふたの角", eTL:"取り外しトレー、長さ", eTB:"取り外しトレー、幅", eTH:"取り外しトレー、角"
 },
 zh: {
-kind:"工作草图 · 所有尺寸单位为 mm", title:"木雕工具盒 SIGURD", material:"材料", outer:"外部尺寸", inner:"内部尺寸", rev:"修订", status:"状态", lang:"语言",
+kind:"设计你的木雕工具盒 · 所有尺寸单位为 mm", title:"木雕工具盒 SIGURD", material:"材料", outer:"外部尺寸", inner:"内部尺寸", rev:"起点", status:"状态", lang:"语言",
 dims:"尺寸", L:"长度", B:"宽度", H:"高度", t:"板材厚度", tcommon:"常用厚度 (mm)",
 tHint:"榫齿、槽、隔板和内部尺寸随板材厚度变化。",
 applies:"长度、宽度和高度指的是", outside:"外侧", inside:"内侧", lok:"盒盖高度", f:"榫齿宽度（约）",
@@ -1359,8 +1406,8 @@ hAbout:"关于本草图",
 about:"由 Reidar Vik 使用 ClaudeAI 制作。使用时草图不调用人工智能。所有计算都在浏览器中完成，只有字体从互联网加载。",
 ver:"版本", date:"日期", change:"更改",
 trNote:"新挪威语以外的文字由 Claude 翻译，未经母语使用者校对。版本历史仍为新挪威语。",
-hintRev:"可在这里试用其他尺寸。重新打开后，草图会回到修订 {rev}。", reset:"回到修订 {rev}", copied:"已复制", phEqual:"等分",
-ariaDims:"文字形式的尺寸", ariaSvg:"切割文件的 SVG 代码", mat:"胶合板 {t} mm", chipDraft:"草稿", chipTrial:"试用尺寸",
+hintRev:"可随意修改尺寸。“恢复为标准盒”会把一切恢复为 {dims} mm。", reset:"恢复为标准盒", copied:"已复制", phEqual:"等分",
+ariaDims:"文字形式的尺寸", ariaSvg:"切割文件的 SVG 代码", mat:"胶合板 {t} mm", chipDraft:"标准", chipTrial:"自定义尺寸",
 roBase:"高 {h}，内部 {i}", roLid:"高 {h}，内部 {i}",
 vFront:"正视图", vEnd:"端视图", vTop:"俯视图", vSection:"纵向剖面", vPlan:"盒体俯视图", motif:"图案",
 ariaAsm:"木刻工具盒装配图：外部 {dims} mm，盒盖 {lid} mm，盒体 {base} mm",
@@ -1395,7 +1442,7 @@ dlSaved:"切割文件已保存（{name}）。", dlDeclined:"下载已取消。�
 dlFail:"这里无法保存文件。请用按钮复制 SVG 代码，并粘贴到名为 {name} 的文本文件中。", copyManual:"请选中下面的代码并复制。",
 guide:"用边缘加强条固定托盘位置", stGuide:"盒体内的加强条宽 {w} mm，用来限制活动托盘的位置。", stLoose:"活动托盘位于边缘加强条下方，每侧可滑动 {play} mm。", pMl:"边缘加强条（长），盒盖", pNl:"边缘加强条（短），盒盖", pO:"边缘加强条（长），盒体", pP:"边缘加强条（短），盒体",
 tabman:"自定义短侧板榫头", tn:"榫头数", ta:"榫头长度", tg:"间距", fltn:"榫头数量", flta:"榫头长度", fltg:"榫头之间的间距", tabHint:"榫头居中排列，剩余部分平均分到两端。", stTabs:"短侧板有 {n} 个 {a} mm 的榫头，间距 {g} mm，两端各留 {e} mm。", errTabs:"短侧板放不下这些榫头：{n} × {a} + {m} × {g} = {sum} mm，但两端各至少留 {end} mm 时只有 {max} mm 可用。在你改正数值之前，短侧板采用自动分割。", finTabs:"活动托盘的短侧板使用自定义榫头。表中显示榫头长度 / 间距。",
-subFing:"指接榫", fmode:"边的分割", fmAuto:"自动，等分", fmOwn:"自定义尺寸", fw:"榫指宽度", fs:"榫指间距", fe:"最小端部长度", fingHint:"使用自定义尺寸时，榫指在每条边上居中排列，剩余部分平均分到两端。短于一个榫指的边采用自动分割。", play:"接缝间隙", xl:"打磨余量", fitHint:"间隙让孔比榫指大，但不改变盒子尺寸。打磨余量让榫指略微突出，粘合后可打磨平齐。", ref:"校准方块（0 = 无）", refHint:"切割文件中单独图层上的蓝色方块。导入后在激光软件中测量它以检查比例，切割前关闭该图层。", finNoteMan:"所有榫指深 {t} mm，等于板厚。使用自定义尺寸时，表中显示榫指宽度 / 间距，榫指在每条边上居中。", finFb:"按自定义尺寸短于一个榫指的边采用自动分割。", finPlay:"每个接缝中孔比榫指大 {v} mm。", finXl:"榫指突出 {v} mm，粘合后需打磨平齐。下料清单显示含余量的毛料尺寸。",
+subFing:"指接榫", fmode:"边的分割", fmAuto:"自动，等分", fmOwn:"自定义尺寸", fw:"榫指宽度", fs:"榫指间距", fe:"最小端部长度", fingHint:"使用自定义尺寸时，榫指在每条边上居中排列，剩余部分平均分到两端。短于一个榫指的边采用自动分割。", play:"指接榫间隙", xl:"打磨余量", fitHint:"间隙让孔比榫指略大，零件更容易插合。盒子尺寸不变。0 为紧配合，最适合粘接。0.1–0.2 mm 更便于组装。打磨余量让榫指略微突出，粘合后可打磨平齐。", ref:"校准方块（0 = 无）", refHint:"切割文件中单独图层上的蓝色方块。导入后在激光软件中测量它以检查比例，切割前关闭该图层。", finNoteMan:"所有榫指深 {t} mm，等于板厚。使用自定义尺寸时，表中显示榫指宽度 / 间距，榫指在每条边上居中。", finFb:"按自定义尺寸短于一个榫指的边采用自动分割。", finPlay:"每个接缝中孔比榫指大 {v} mm。", finXl:"榫指突出 {v} mm，粘合后需打磨平齐。下料清单显示含余量的毛料尺寸。",
 hGrav:"雕刻", lgText:"盖子上的文字", gText:"在盖子上雕刻文字", gWl:"“木雕工具盒”一词的语言", gWord:"文字", gF1:"字体", gCaps:"大写字母", gName:"名字", gF2:"名字的字体", lgImg:"图片", gsShort:"短侧板", gShort:"两块短侧板都刻图片", gUpOther:"上传其他图片", gSize:"大小", gReset:"使用默认图片", gsLong:"长侧板", gUp:"上传图片", gLw:"雕刻在", gLw2:"两块长侧板", gLw1:"一块长侧板", gDel:"移除图片", gsTop:"盖子", gTp:"位置", gTpV:"文字左侧", gTpH:"文字右侧", lgAbout:"关于雕刻", gH1:"文字和图片会转换为每毫米 10 点的灰度图，放在切割文件的“graver”图层中，位于切割线之前。白色部分不雕刻。", gH2:"默认全部居中。短侧板和长侧板上的图片在包括盖子部分的整个侧面上居中，并在盖子与底座的接缝处分开。箭头每次移动 1 mm；x 向右，y 向上。", gH3:"你上传的图片只留在浏览器中，不会保存。", fSerif:"系统衬线字体", fSans:"系统无衬线字体", gDefault:"默认图片：桤木果", gFile:"已上传：{n}", gNone:"没有图片", gBad:"无法读取图片，或图片全白。", phName:"例如 Sigurd", stGravTop:"盖子上的文字为 {w} × {h} mm。", stGravTopImg:"盖子上的图片为 {w} × {h} mm。", stGravShort:"短侧板上的图片为 {w} × {h} mm：盖子上 {l} mm，底座上 {b} mm。", stGravLong:"长侧板上的图片为 {w} × {h} mm：盖子上 {l} mm，底座上 {b} mm。", stGravNone:"未选择雕刻。",
 gResetAll:"恢复默认", gsBot:"底面", gTsz:"文字大小", gMvT:"移动文字 (mm)", gMvI:"移动图片 (mm)", gMvL:"移动标记 (mm)", gMid:"居中", gsTopImg:"盖子上的图片", gsShortTxt:"短侧板上的文字", gBot:"底面的文字", gsLogo:"底面的标记", gResetLogo:"使用 Gerhardson 标记", gNameHint:"名字可以用任何文字书写，例如拉丁文、西里尔文、阿拉伯文、日文和中文。如果字体缺少某个字母，会用包含该字母的字体书写。", ov:"短侧板高出边缘", rr:"顶部圆角", vBottom:"底面（从下方看）", gLogoDef:"默认：Gerhardson 标记", scLatn:"拉丁", scCyrl:"西里尔", scArab:"阿拉伯", scCjk:"日文和中文", snLatn:"拉丁文", snCyrl:"西里尔文", snArab:"阿拉伯文", scAll:"所有文字", gFb:"“{f}”没有{s}字母，将用其他字体书写。", stGItem:"{what} {w} × {h} mm", stGFace:"{face}：{list}{seam}。", stGSeam:"（盖子上 {l} mm，底座上 {b} mm）", stGClip:"{face}：有部分超出侧面，不会被雕刻。", gf_top:"盖子", gf_short:"短侧板", gf_long:"长侧板", gf_bottom:"底面", gwImg:"图片", gwText:"文字", gwLogo:"标记", stOv:"短侧板高出边缘 {ov} mm，顶部圆角 {r} mm。",
 mach:"激光机", machOwn:"自定义工作区",
@@ -1404,6 +1451,8 @@ gOutl:"轮廓作为单独图层", gH6:"切割文件为所有文字和图片提�
 plate:"材料和板材", plHint:"Gerhardson AS 用来切割的板材。排版使用板材和工作区中较小的一个。如果你自己用其他板材切割，请选择自备材料。", plBirch:"桦木胶合板", plPoplar:"杨木胶合板", plOwn:"自备材料（整个工作区）", matBirch:"桦木胶合板 {t} mm", matPoplar:"杨木胶合板 {t} mm", tbPris:"价格", hPris:"价格和订购", glue:"附带一份胶水（10 ml）", prOpp:"准备、加工和包装", prMat:"材料：{n} × {plate}", prLaser:"激光切割和雕刻，约 {min} 分钟", prBeslag:"两个合页和一个锁扣（含螺丝）", prLim:"胶水", prPack:"纸箱和填充物", prSum:"小计", prFrakt:"挪威境内运费（Norgespakke liten）", prMva:"增值税 {p} %", prTot:"总计", prNoMva:"Gerhardson AS 尚未进行增值税登记，因此价格不含增值税。", prOwn:"请在“材料和板材”中选择 Gerhardson AS 的一种板材以获得估算价格。使用自备材料时，你可以下载切割文件自行切割。", prBig:"零件放不下这块板。请选择更大的板材或把盒子做小。", prNote:"价格为估算。最终价格见 Gerhardson AS 的确认，收到确认后再付款。", prShip:"盒子以扁平包装寄出，附两个合页、锁扣和螺丝。", prShipLim:"附一小瓶木工胶。", prAsm:"粘合指接榫，组装底部和盒盖。胶水干后打磨边缘，再用螺丝装上合页和锁扣。", prCa:"约 {v}",
 btnOrder:"订购这个盒子", oNoPrice:"请从价格表中选择一种板材后再订购。", oTitle:"订单", oIntro:"请填写你的信息。在你通过 Vipps 付款之前，Gerhardson AS 会确认最终价格和交货时间。目前只在挪威境内发货。", oEmail:"电子邮件", oPhone:"电话", oAddr:"地址", oZip:"邮政编码", oCity:"城市", oMsg:"留言（可选）", oAccept:"我理解价格是估算，订单只有在我确认 Gerhardson AS 的确认函后才具有约束力。", oSend:"发送订单", oCancel:"取消", oDone:"感谢你的订购！", oStep1:"下载订单包（PDF 和切割文件，合在一个 zip 文件中）。", oStep2:"打开邮件并附上该文件。", oDl:"下载订单包", oDlCopy:"下载订单副本", oMail:"打开发给 Gerhardson AS 的邮件", oCopy:"复制订单文本", oClose:"关闭", oSummary:"{dims} mm，{plate}。价格约 {pris}。", oSending:"正在准备订单 …", oReq:"请填写：{f}。", oEmailBad:"请检查电子邮件地址。", oAcceptReq:"请勾选以确认你已阅读条款。", oNum:"订单号：{n}", oSent:"订单已发送给 Gerhardson AS。你会通过电子邮件收到包含最终价格和付款请求的确认。", oManual:"订单包已准备好。请按以下步骤发送到 {mail}：", oFail:"无法自动发送订单。", oBuildFail:"无法准备订单。请重试。",
 pdfGWord:"盒盖文字：{v}", pdfGName:"盒盖姓名：{v}", pdfGShort:"短侧面文字：{v}", pdfGBottom:"底面文字：{v}", pdfImgLong:"长侧面使用自己的图片。", pdfImgTop:"盒盖使用自己的图片。", pdfImgShort:"短侧面使用自己的图片。", pdfImgBottom:"底面使用自己的图片。", pdfDims:"外部尺寸 {dims} mm，盒盖高度 {lok} mm。", pdfPlate:"板材：{v}（{n} 张）", pdfCustomer:"客户", pdfMsg:"留言", pdfBox:"盒子", pdfPrice:"估算价格", pdfNext:"后续步骤", pdfGlue:"胶水：{v}", pdfYes:"有", pdfNo:"无", pdfEmail:"电子邮件：{v}", pdfPhone:"电话：{v}", pdfPage:"{nr} · 第 {i} 页，共 {n} 页", pdfNext1:"Gerhardson AS 会审核订单，并把包含最终价格和交货时间的确认发送到你的电子邮箱。", pdfNext2:"你在确认后通过 Vipps 付款。收到付款后，我们会切割并寄出盒子。",
+flplay:"指接榫间隙",
+revStd:"标准盒", btnSave:"保存设计", btnOpen:"打开设计", designHint:"把设计保存为文件，以后再打开。订单文件 (bestilling-….json) 也可以打开。", openOk:"设计已打开。", openBad:"无法读取该文件。请选择 Spikkeboksen 的 .json 文件。", btnKerf:"下载测试件 (SVG)", kerfHint:"切割盒子之前，先用同一块板切出测试件。把一小块板插入梳子的槽中：板块卡得牢但不过紧的那个槽下面的数字，就是要输入的切缝宽度。正方形为 20 × 20 mm，未作补偿，所以切缝宽度等于 20 减去你的测量值。指接测试显示在当前设置下接缝的配合情况。", kerfComb:"切缝宽度 (mm)，板厚 {t} mm", kerfFinger:"指接测试：切缝 {k} mm，间隙 {p} mm", h3d:"盒子 3D 视图", cap3d:"用鼠标或手指拖动即可转动盒子。选中图片后也可以用方向键。内部隔板和边条不在 3D 视图中显示。", b3dOpen:"打开盒盖", b3dClose:"合上盒盖", b3dReset:"重置视图", aria3d:"盒子的三维视图", btnTpl:"1:1 打印模板 (PDF)", tplHint:"模板适合手工锯切零件的人：按实际尺寸打印在 A4 上，用胶带拼接后贴到板上。", tplTitle:"1:1 比例模板", tplI1:"用“实际大小”或 100 % 在 A4 上打印所有页面。关闭“适合页面”。", tplI2:"测量每页顶部标有 50 mm 的线段，它必须正好 50 mm 长。", tplI3:"除第一列和第一行外，沿每页左边和上边的虚线剪掉页边。把这一页叠在相邻页的灰色区域上，使线条对齐，再用胶带固定。下面的网格显示每页的位置。", tplI4:"用固体胶或喷胶把模板贴在板上。沿实线锯切。灰色线是雕刻图案，可以雕刻或烙上。锯长孔前，先在两端各钻一个孔。", tplI5:"每个零件上的字母与零件清单和组装说明中的相同。", tplSheet:"板 {i}：{n} 页，横向 {c} 页，纵向 {r} 页", tplMaking:"正在制作模板 …", btnGuide:"组装说明 (PDF)", guideMaking:"正在制作说明 …", gTitle:"组装说明", gIntro:"如何组装木雕工具盒。大约需要一小时的工作，胶水需要一天晾干。", gInPack:"包装内容", gPart:"{n} × {id} – {name} ({w} × {h} mm)", gHw:"2 个合页、1 个锁扣和螺丝", gGlueItem:"1 小瓶木工胶 (10 ml)", gTools:"你需要", gToolsTxt:"木工胶、美纹纸胶带或小夹子、湿布、砂纸 (120 目和 180 目)、小螺丝刀，以及 1.5 mm 钻头或细钉用于预钻孔。", gSteps:"分步说明", gS1:"摆出所有零件并对照清单检查。每个零件的字母见下图。", gS2:"先不涂胶组装一遍，看看榫指的配合情况。如果太紧，轻轻打磨榫指的侧面。", gS3:"粘合盒身：底板 (F)、长侧板 (D) 和短侧板 (E)。在榫指上涂少量胶水，把零件拼合并用胶带或夹子固定。测量两条对角线，应当一样长。用湿布擦掉溢出的胶水。", gS4:"用同样的方法粘合盒盖：盖板 (A)、长侧板 (B) 和短侧板 (C)。", gSWalls:"先装隔板，再装边条。隔板交叉处互相卡合。把隔板粘在底板和侧板上。", gSList:"把边条粘在盒身和盒盖内侧边缘，与边缘平齐。", gSTray:"单独粘合活动内盒：底板 (J)、长侧板 (K) 和短侧板 (L)。", gSDry:"继续之前让胶水至少干燥一小时，打磨前最好等一天。", gSSand:"把榫指打磨到与侧面平齐，先用 120 目，再用 180 目，顺着木纹打磨。", gSHw:"把盒盖放在盒身上。把合页装在后面，锁扣装在前面。用 1.5 mm 钻头预钻孔，螺丝长度不超过 10 mm。", gSFin:"如果愿意，可以用木蜡油或哑光清漆处理盒子。", gEnd:"祝你雕刻愉快！如有问题，请发邮件至 {mail}。",
 grip:"短侧板上的指槽", stGrip:"短侧板上有 {dims} mm 的指槽。", stNoGrip:"没有位置开指槽。活动托盘的高度至少需要 {min} mm。",
 kappSum:"{n} 个零件，使用 {t} mm 胶合板。毛坯总面积 {a} m²，不含锯缝和损耗。",
 finNote:"所有榫齿深 {t} mm，与板材厚度相同。每条边分成奇数个相等的分段，因此榫齿对称。",
@@ -1455,7 +1504,10 @@ var PRIS = {
 function plateOf(id){ for (var i = 0; i < PLATER.length; i++) if (PLATER[i].id === id) return PLATER[i]; return null; }
 
 /* Versjon av sjølve skissa. Nyaste først. */
-var APP = { versjon:'0.20', dato:'30.11.2026', historikk:[
+var APP = { versjon:'0.23', dato:'30.11.2026', historikk:[
+  ['0.23', '30.11.2026', 'Boksen i 3D med opning av loket. Monteringsrettleiing som PDF (òg i bestillingspakka). Mal til utskrift i målestokk 1:1 på A4. Prøvebit for skjerebreidda. Lagra og opna design, også frå bestillingsfila. Kundevenlege ord: Standardboksen, Eigne mål. «Spel» heiter no «klaring i fingerskøytane», med betre forklaring.'],
+  ['0.22', '30.11.2026', 'Raskare: omrisset blir spora om lag fem gonger så fort, kvar endring blir teikna éin gong, skriving i tekstfelt ventar til du tek ein kort pause, og SVG-koden blir berre laga når du kopierer eller lastar ned. Bestillinga listar berre gravering som er slått på.'],
+  ['0.21', '30.11.2026', 'På PC rullar panelet til venstre og teikningane til høgre kvar for seg, og heile panelet kan rullast ned til botnen utan at sida flyttar seg.'],
   ['0.20', '30.11.2026', 'Bestillinga får med språket til kunden. Kunden får ein eigen PDF på sitt språk (arabisk frå høgre mot venstre), og bestillinga til Gerhardson AS står framleis på nynorsk. Mottakaren sender kvittering på kundens språk.'],
   ['0.19', '30.11.2026', 'Knappen «Bestill boksen» under prisen: skjema for kundeopplysningar, ordrenummer, PDF med bestilling og teikningar, skjerefiler og ei bestillingspakke (zip). Sender til Gerhardson AS via Google Apps Script når adressa er lagd inn, elles nedlasting og ferdig e-post. Skjerefilene kan lastast ned også utanfor Claude.'],
   ['0.18', '30.11.2026', 'Val av plate (bjørk eller poppel frå prislista) og prisoverslag som følgjer boksen: oppstart, materiale, lasertid, beslag, lim, emballasje, mva og frakt. Standard er no bjørkefiner 4 mm, 400 × 300 (revisjon C).'],
@@ -1849,7 +1901,7 @@ function cutSvg(m, o, sh, idx, total){
   });
   var dims = fmt2(m.L) + ' x ' + fmt2(m.B) + ' x ' + fmt2(m.H), plate = total > 1 ? ', plate ' + (idx + 1) + ' av ' + total : '', pp = m.p;
   var fing = pp.fmode === 'eigen' ? 'fingrar ' + fmt2(pp.fw) + ' mm med ' + fmt2(pp.fs) + ' mm mellomrom, minst ' + fmt2(pp.fe) + ' mm i endane' : 'fingerbreidd ca. ' + fmt2(pp.f) + ' mm';
-  if (pp.play > 0) fing += ', spel ' + fmt2(pp.play) + ' mm';
+  if (pp.play > 0) fing += ', klaring i fingerskøytane ' + fmt2(pp.play) + ' mm';
   if (pp.xl > 0) fing += ', sliperom ' + fmt2(pp.xl) + ' mm';
   var ref = sh.ref ? '  <g id="kontroll" fill="none" stroke="#0000ff" stroke-width="0.1">\n    <path id="kontroll-' + R(sh.ref.s) + 'mm" d="M' + R(sh.ref.x) + ' ' + R(sh.ref.y) + ' L' + R(sh.ref.x + sh.ref.s) + ' ' + R(sh.ref.y) + ' L' + R(sh.ref.x + sh.ref.s) + ' ' + R(sh.ref.y + sh.ref.s) + ' L' + R(sh.ref.x) + ' ' + R(sh.ref.y + sh.ref.s) + ' Z"/>\n  </g>\n' : '';
   var gr = [];
@@ -2257,41 +2309,55 @@ function pieceCanvas(w, h){ var c = document.createElement('canvas'); c.width = 
    Marching squares på mørkleiken i biletet (terskel 50 %), med interpolerte punkt for jamne kantar.
    Gir lukka konturar i pikslar; RDP forenklar dei, og korte bitar blir tekne bort. */
 function traceAlpha(c){
-  var W = c.width, H = c.height, A = c.getContext('2d').getImageData(0, 0, W, H).data;
-  var v = function(i, j){ return (i < 0 || j < 0 || i >= W || j >= H) ? 0 : A[(j*W + i)*4 + 3]/255; };
-  var T = 0.5, pts = {}, seg = {}, i, j;
-  function hp(i, j){ var k = 'h' + i + ',' + j; if (!pts[k]){ var a = v(i, j), b = v(i + 1, j); pts[k] = [i + 0.5 + (T - a)/((b - a) || 1e-9), j + 0.5]; } return k; }
-  function vp(i, j){ var k = 'v' + i + ',' + j; if (!pts[k]){ var a = v(i, j), b = v(i, j + 1); pts[k] = [i + 0.5, j + 0.5 + (T - a)/((b - a) || 1e-9)]; } return k; }
-  function link(p, q){ (seg[p] = seg[p] || []).push(q); (seg[q] = seg[q] || []).push(p); }
-  for (j = -1; j < H; j++) for (i = -1; i < W; i++){
-    var a = v(i, j) > T, b = v(i + 1, j) > T, cc = v(i + 1, j + 1) > T, d = v(i, j + 1) > T;
-    var n = (a ? 8 : 0) | (b ? 4 : 0) | (cc ? 2 : 0) | (d ? 1 : 0);
-    if (n === 0 || n === 15) continue;
-    var tp = function(){ return hp(i, j); }, rt = function(){ return vp(i + 1, j); }, bt = function(){ return hp(i, j + 1); }, lf = function(){ return vp(i, j); };
-    switch (n){
-      case 1: case 14: link(lf(), bt()); break;
-      case 2: case 13: link(bt(), rt()); break;
-      case 3: case 12: link(lf(), rt()); break;
-      case 4: case 11: link(tp(), rt()); break;
-      case 6: case 9: link(tp(), bt()); break;
-      case 7: case 8: link(lf(), tp()); break;
-      case 5: case 10:
-        var mid = (v(i, j) + v(i + 1, j) + v(i + 1, j + 1) + v(i, j + 1))/4 > T;
-        if ((n === 5) === mid){ link(lf(), tp()); link(bt(), rt()); } else { link(lf(), bt()); link(tp(), rt()); }
-        break;
+  var W = c.width, H = c.height, D = c.getContext('2d').getImageData(0, 0, W, H).data;
+  /* Rutenett med ei ramme av null rundt biletet, så kantane blir lukka. */
+  var W2 = W + 2, H2 = H + 2, A = new Float32Array(W2*H2), x, y, o, T = 0.5;
+  for (y = 0; y < H; y++){ o = (y + 1)*W2 + 1; for (x = 0; x < W; x++) A[o + x] = D[(y*W + x)*4 + 3]/255; }
+  /* Kantpunkt: vassrett kant (x,y)–(x+1,y) har id y*W2+x, loddrett kant (x,y)–(x,y+1) har id NH+y*W2+x. */
+  var NH = W2*H2, nb0 = new Map(), nb1 = new Map(), order = [];
+  function link(p, q){
+    if (nb0.has(p)) nb1.set(p, q); else { nb0.set(p, q); order.push(p); }
+    if (nb0.has(q)) nb1.set(q, p); else { nb0.set(q, p); order.push(q); }
+  }
+  for (y = 0; y <= H; y++){
+    var r0 = y*W2, r1 = r0 + W2;
+    for (x = 0; x <= W; x++){
+      var va = A[r0 + x], vb = A[r0 + x + 1], vc = A[r1 + x + 1], vd = A[r1 + x];
+      var n = (va > T ? 8 : 0) | (vb > T ? 4 : 0) | (vc > T ? 2 : 0) | (vd > T ? 1 : 0);
+      if (n === 0 || n === 15) continue;
+      var tp = r0 + x, bt = r1 + x, lf = NH + r0 + x, rt = NH + r0 + x + 1;
+      switch (n){
+        case 1: case 14: link(lf, bt); break;
+        case 2: case 13: link(bt, rt); break;
+        case 3: case 12: link(lf, rt); break;
+        case 4: case 11: link(tp, rt); break;
+        case 6: case 9: link(tp, bt); break;
+        case 7: case 8: link(lf, tp); break;
+        case 5: case 10:
+          var mid = (va + vb + vc + vd)/4 > T;
+          if ((n === 5) === mid){ link(lf, tp); link(bt, rt); } else { link(lf, bt); link(tp, rt); }
+          break;
+      }
     }
   }
-  var used = {}, loops = [];
-  Object.keys(seg).forEach(function(k0){
-    if (used[k0]) return;
-    var loop = [], prev = null, k = k0;
-    while (k && !used[k]){
-      used[k] = true; loop.push(pts[k]);
-      var nb = seg[k], nx = nb[0] !== prev && !used[nb[0]] ? nb[0] : (nb[1] !== prev && !used[nb[1]] ? nb[1] : null);
+  /* Koordinatar i pikslar, interpolert på 50 %, same som før. */
+  function pt(id){
+    var v = id >= NH, k = v ? id - NH : id, yy = (k / W2) | 0, xx = k - yy*W2, a = A[k], b = v ? A[k + W2] : A[k + 1], t = (T - a)/((b - a) || 1e-9);
+    return v ? [xx - 0.5, yy - 0.5 + t] : [xx - 0.5 + t, yy - 0.5];
+  }
+  var used = new Set(), loops = [];
+  for (var oi = 0; oi < order.length; oi++){
+    var k0 = order[oi];
+    if (used.has(k0)) continue;
+    var loop = [], prev = -1, k = k0;
+    while (k >= 0 && !used.has(k)){
+      used.add(k); loop.push(pt(k));
+      var a0 = nb0.has(k) ? nb0.get(k) : -1, a1 = nb1.has(k) ? nb1.get(k) : -1;
+      var nx = a0 >= 0 && a0 !== prev && !used.has(a0) ? a0 : (a1 >= 0 && a1 !== prev && !used.has(a1) ? a1 : -1);
       prev = k; k = nx;
     }
     if (loop.length > 2) loops.push(loop);
-  });
+  }
   return loops;
 }
 function rdp(P, eps){
@@ -2714,6 +2780,7 @@ function renderFigures(){
   c.innerHTML = drawCut(current, curO, curLay, Math.max(c.clientWidth, 580));
   if (current.inn.walls || current.inn.tray || current.inn.list) d.innerHTML = drawInterior(current, Math.max(d.clientWidth, 580));
   else d.innerHTML = '';
+  draw3dView();
 }
 function renderCut(){
   var lay = curLay, o = curO, st = $('cut-status'), n = lay.sheets.length, h = '', plate = X2(fmt2(o.pw), fmt2(o.ph));
@@ -2730,7 +2797,8 @@ function renderCut(){
     h += '<button type="button" data-act="copy" data-sheet="' + i + '">' + esc(n === 1 ? T('btnCopy') : T('btnCopyN', { i:i + 1 })) + '</button>';
   });
   $('cut-actions').innerHTML = h;
-  $('svg-out').value = cutSvg(current, o, lay.sheets[0], 0, n);
+  var so = $('svg-out');
+  if (!so.hidden){ so.hidden = true; so.value = ''; }
 }
 
 function render(){
@@ -2749,13 +2817,16 @@ function render(){
   $('tb-mat').textContent = pl ? T(pl.tre === 'b' ? 'matBirch' : 'matPoplar', { t:fmt(t) }) : T('mat', { t:fmt(t) });
   $('tb-ut').textContent = X3(fmt(m.L), fmt(m.B), fmt(m.H));
   $('tb-inn').textContent = X3(fmt(m.L - 2*t), fmt(m.B - 2*t), fmt(m.H - 2*t));
-  $('tb-rev').textContent = iso(REV.id + ' · ' + REV.dato);
+  $('tb-rev').textContent = T('revStd');
+  $('tb-rev').title = 'Rev. ' + REV.id + ' · ' + REV.dato;
   var same = sameAsRev(p), chip = $('chip');
   chip.textContent = T(same ? 'chipDraft' : 'chipTrial');
   chip.className = same ? 'chip' : 'chip trial';
   $('btn-reset').disabled = same;
   $('btn-reset').textContent = T('reset', { rev:REV.id });
-  $('hint-rev').textContent = T('hintRev', { rev:REV.id });
+  $('hint-rev').textContent = T('hintRev', { rev:REV.id, dims:X3(fmt(REV.p.L), fmt(REV.p.B), fmt(REV.p.H)) });
+  $('b3d-open').textContent = T(V3 && V3.target ? 'b3dClose' : 'b3dOpen');
+  $('c3d').setAttribute('aria-label', T('aria3d'));
   $('ro-under').textContent = T('roBase', { h:fmt(m.Hb), i:fmt(m.Hb - t) });
   $('ro-lok').textContent = T('roLid', { h:fmt(m.Hl), i:fmt(m.Hl - t) });
   $('copy-out').value = summaryText(p, m);
@@ -2849,9 +2920,16 @@ try { localStorage.removeItem('spikkeboks-lang'); } catch (e) {}
 setLang('nn', false);
 
 $('lang').addEventListener('change', function(){ setLang(this.value); });
+var rq = 0, rqT = 0;
+function requestRender(){ if (rq) return; rq = requestAnimationFrame(function(){ rq = 0; render(); }); }
+function onFormEvent(e){
+  var t = e.target, typing = e.type === 'input' && t && (t.tagName === 'TEXTAREA' || t.type === 'text');
+  clearTimeout(rqT);
+  if (typing) rqT = setTimeout(requestRender, 140); else requestRender();
+}
 ['form', 'form-inn', 'form-grav', 'form-pris'].forEach(function(id){
-  $(id).addEventListener('input', render);
-  $(id).addEventListener('change', render);
+  $(id).addEventListener('input', onFormEvent);
+  $(id).addEventListener('change', onFormEvent);
   $(id).addEventListener('submit', function(e){ e.preventDefault(); });
 });
 $('g-wl').addEventListener('change', function(){ $('g-word').value = I18N.word[this.value] || ''; render(); });
@@ -2954,15 +3032,15 @@ function orderData(k, nr, d, lang){
   var l0 = LANG; LANG = lang;
   try {
     var m = current, p = curP, pl = plateOf(p.plate), glue = $('p-glue').checked, r = prisOverslag(m, curLay, pl, glue, GRAV.cur);
-    var g = [], v;
-    if ((v = $('g-word').value.trim())) g.push(T('pdfGWord', { v:v }));
-    if ((v = $('g-name').value.trim())) g.push(T('pdfGName', { v:v }));
-    if ((v = $('g-stext').value.trim())) g.push(T('pdfGShort', { v:v }));
-    v = $('g-btext').value.trim() || bottomDefault(); g.push(T('pdfGBottom', { v:v.replace(/\n/g, ' / ') }));
+    var g = [], gs = readGrav();
+    if (gs.text && gs.word) g.push(T('pdfGWord', { v:gs.word }));
+    if (gs.text && gs.name) g.push(T('pdfGName', { v:gs.name }));
+    if (gs.stext) g.push(T('pdfGShort', { v:gs.stext }));
+    if (gs.bot && gs.btext) g.push(T('pdfGBottom', { v:gs.btext.replace(/\n/g, ' / ') }));
     if (GRAV.img.long) g.push(T('pdfImgLong'));
     if (GRAV.img.top) g.push(T('pdfImgTop'));
-    if (GRAV.img.short && GRAV.img.short !== GRAV.motif) g.push(T('pdfImgShort'));
-    if (GRAV.img.bottom && GRAV.img.bottom !== GRAV.logo) g.push(T('pdfImgBottom'));
+    if (gs.short && GRAV.img.short && GRAV.img.short !== GRAV.motif) g.push(T('pdfImgShort'));
+    if (gs.blogo && GRAV.img.bottom && GRAV.img.bottom !== GRAV.logo) g.push(T('pdfImgBottom'));
     var dims = X3(fmt(m.L), fmt(m.B), fmt(m.H));
     /* Til verkstaden: heile målteksten. Til kunden: mål og innreiing i klartekst. */
     var boks = lang === 'nn' ? [summaryText(p, m)] : [T('pdfDims', { dims:dims, lok:fmt(m.Hl) }), innText(m)];
@@ -3097,23 +3175,33 @@ function buildPages(o, figs){
 function b64bytes(b64){ var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
 function bytesB64(u){ var s = '', CH = 0x8000; for (var i = 0; i < u.length; i += CH) s += String.fromCharCode.apply(null, u.subarray(i, i + CH)); return btoa(s); }
 function utf8(s){ return new TextEncoder().encode(s); }
-function makePdf(canvases){
-  var parts = [], pos = 0, offs = [], n = 2 + canvases.length*3;
+function makePdf(pages){
+  var parts = [], pos = 0, offs = [], n = 0, defs = [], kids = [];
   function add(b){ if (typeof b === 'string') b = utf8(b); parts.push(b); pos += b.length; }
-  function obj(i, body, stream){ offs[i] = pos; add(i + ' 0 obj\n' + body); if (stream){ add('\nstream\n'); add(stream); add('\nendstream'); } add('\nendobj\n'); }
-  add('%PDF-1.4\n'); add(new Uint8Array([37, 226, 227, 207, 211, 10]));
-  var kids = canvases.map(function(c, i){ return (3 + i*3) + ' 0 R'; }).join(' ');
-  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
-  obj(2, '<< /Type /Pages /Kids [' + kids + '] /Count ' + canvases.length + ' >>');
-  canvases.forEach(function(c, i){
-    var p = 3 + i*3, jpg = b64bytes(c.toDataURL('image/jpeg', 0.88).split(',')[1]), cs = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
-    obj(p, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>');
-    obj(p + 1, '<< /Length ' + cs.length + ' >>', cs);
-    obj(p + 2, '<< /Type /XObject /Subtype /Image /Width ' + c.width + ' /Height ' + c.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg);
+  function alloc(){ return ++n; }
+  var cat = alloc(), pgs = alloc(), font = alloc();
+  pages.forEach(function(pg){
+    var pid = alloc(), cid = alloc(), w = 595.28, h = 841.89, res, cs;
+    if (pg.vec){ w = pg.w; h = pg.h; cs = pg.ops; res = '<< /Font << /F1 ' + font + ' 0 R >> >>'; }
+    else {
+      var iid = alloc(), jpg = b64bytes(pg.toDataURL('image/jpeg', 0.88).split(',')[1]);
+      if (pg.width > pg.height){ w = 841.89; h = 595.28; }
+      cs = 'q ' + w + ' 0 0 ' + h + ' 0 0 cm /Im0 Do Q'; res = '<< /XObject << /Im0 ' + iid + ' 0 R >> >>';
+      defs.push([iid, '<< /Type /XObject /Subtype /Image /Width ' + pg.width + ' /Height ' + pg.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg]);
+    }
+    var csb = utf8(cs);
+    kids.push(pid + ' 0 R');
+    defs.push([pid, '<< /Type /Page /Parent ' + pgs + ' 0 R /MediaBox [0 0 ' + w + ' ' + h + '] /Resources ' + res + ' /Contents ' + cid + ' 0 R >>']);
+    defs.push([cid, '<< /Length ' + csb.length + ' >>', csb]);
   });
+  defs.push([cat, '<< /Type /Catalog /Pages ' + pgs + ' 0 R >>'], [pgs, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + pages.length + ' >>'],
+    [font, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>']);
+  defs.sort(function(a, b){ return a[0] - b[0]; });
+  add('%PDF-1.4\n'); add(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  defs.forEach(function(d){ offs[d[0]] = pos; add(d[0] + ' 0 obj\n' + d[1]); if (d[2]){ add('\nstream\n'); add(d[2]); add('\nendstream'); } add('\nendobj\n'); });
   var xref = pos, t = 'xref\n0 ' + (n + 1) + '\n0000000000 65535 f \n';
   for (var i = 1; i <= n; i++) t += ('0000000000' + offs[i]).slice(-10) + ' 00000 n \n';
-  add(t + 'trailer\n<< /Size ' + (n + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+  add(t + 'trailer\n<< /Size ' + (n + 1) + ' /Root ' + cat + ' 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
   var out = new Uint8Array(pos), o = 0; parts.forEach(function(b){ out.set(b, o); o += b.length; });
   return out;
 }
@@ -3144,20 +3232,22 @@ function makeZip(files){
 function buildOrder(k){
   var d = new Date(), nr = ordreNr(d), kl = LANG, o = orderData(k, nr, d, 'nn'), oc = kl !== 'nn' ? orderData(k, nr, d, kl) : null, txt = orderText(o, kl);
   return figImgs().then(function(figs){
-    return Promise.all([buildPages(o, figs), oc ? buildPages(oc, figs) : null]);
+    return Promise.all([buildPages(o, figs), oc ? buildPages(oc, figs) : null, buildGuide(kl)]);
   }).then(function(res){
     var n = curLay.sheets.length, pdfName = 'bestilling-' + nr + '.pdf', kName = oc ? 'kvittering-' + nr + '-' + kl + '.pdf' : pdfName;
     var files = [{ name:pdfName, data:makePdf(res[0]) }];
     if (oc) files.push({ name:kName, data:makePdf(res[1]) });
+    var gName = 'monteringsrettleiing-' + nr + (kl !== 'nn' ? '-' + kl : '') + '.pdf';
+    files.push({ name:gName, data:makePdf(res[2]) });
     curLay.sheets.forEach(function(sh, i){ files.push({ name:nr + '-' + fileName(current, i, n), data:cutSvg(current, curO, sh, i, n) }); });
-    var json = JSON.stringify({ ordre:nr, dato:o.dato, versjon:o.versjon, spraak:kl, kunde:k, mal:o.p, lim:o.glue, gravering:o.grav, pris:{ rader:o.rows, totalt:o.tot }, platefiler:n }, null, 1);
+    var json = JSON.stringify({ ordre:nr, dato:o.dato, versjon:o.versjon, spraak:kl, kunde:k, mal:o.p, lim:o.glue, gravering:o.grav, pris:{ rader:o.rows, totalt:o.tot }, platefiler:n, design:designData() }, null, 1);
     files.push({ name:'bestilling-' + nr + '.json', data:json }, { name:'bestilling-' + nr + '.txt', data:txt });
-    return { nr:nr, o:o, oc:oc || o, lang:kl, kundePdf:kName, text:txt, files:files, zip:makeZip(files), zipName:'bestilling-' + nr + '.zip' };
+    return { nr:nr, o:o, oc:oc || o, lang:kl, kundePdf:kName, kundeFiler:[kName, gName], text:txt, files:files, zip:makeZip(files), zipName:'bestilling-' + nr + '.zip' };
   });
 }
 function sendOrder(pk){
   if (!BESTILLING.url || !window.fetch) return Promise.reject('nourl');
-  var body = JSON.stringify({ ordre:pk.nr, kunde:pk.o.kunde, tekst:pk.text, totalt:pk.o.totTxt, totaltKunde:pk.oc.totTxt, spraak:pk.lang, spraakNamn:langName(pk.lang), kundePdf:pk.kundePdf,
+  var body = JSON.stringify({ ordre:pk.nr, kunde:pk.o.kunde, tekst:pk.text, totalt:pk.o.totTxt, totaltKunde:pk.oc.totTxt, spraak:pk.lang, spraakNamn:langName(pk.lang), kundePdf:pk.kundePdf, kundeFiler:pk.kundeFiler,
     emne:'Bestilling ' + pk.nr + ' – Spikkeboksen SIGURD, ' + pk.o.dims + ' mm',
     filer:pk.files.map(function(f){ return { namn:f.name, base64:bytesB64(typeof f.data === 'string' ? utf8(f.data) : f.data) }; }), nettstad:$('o-web').value });
   return fetch(BESTILLING.url, { method:'POST', body:body }).then(function(r){ return r.ok ? r.json() : Promise.reject(r.status); })
@@ -3222,6 +3312,419 @@ $('o-copy').addEventListener('click', function(){
   catch (e) { fallback(); }
 });
 
+/* ---------- 3D-vising (frå 0.23) ----------
+   Ortografisk projeksjon: kvar side er eit plan, så biletet av ho er eit parallellogram, og fingrar og gravering
+   kan teiknast med ei affin transformasjon. Sidene blir teikna bakfrå og fram (målarmetoden). */
+var V3 = { yaw:-0.62, pitch:0.42, open:0, target:0, t0:0, a0:0 };
+function faces3d(m){
+  var L = m.L, B = m.B, H = m.H, Hl = m.Hl, Hb = m.Hb, f = [];
+  function F(id, copy, O, U, V, n, w, h, lid){ f.push({ id:id, copy:copy, O:O, U:U, V:V, n:n, w:w, h:h, lid:lid }); }
+  F('A', 0, [0, B, H], [1, 0, 0], [0, -1, 0], [0, 0, 1], L, B, true);
+  F('F', 0, [0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, -1], L, B, false);
+  F('B', 0, [0, 0, H], [1, 0, 0], [0, 0, -1], [0, -1, 0], L, Hl, true);
+  F('D', 0, [0, 0, Hb], [1, 0, 0], [0, 0, -1], [0, -1, 0], L, Hb, false);
+  F('B', 1, [L, B, H], [-1, 0, 0], [0, 0, -1], [0, 1, 0], L, Hl, true);
+  F('D', 1, [L, B, Hb], [-1, 0, 0], [0, 0, -1], [0, 1, 0], L, Hb, false);
+  F('C', 0, [0, B, H], [0, -1, 0], [0, 0, -1], [-1, 0, 0], B, Hl, true);
+  F('E', 0, [0, B, Hb], [0, -1, 0], [0, 0, -1], [-1, 0, 0], B, Hb, false);
+  F('C', 1, [L, 0, H], [0, 1, 0], [0, 0, -1], [1, 0, 0], B, Hl, true);
+  F('E', 1, [L, 0, Hb], [0, 1, 0], [0, 0, -1], [1, 0, 0], B, Hb, false);
+  return f;
+}
+/* Beslag i lokale koordinatar på sida: lås framme, hengsler bak. */
+function hw3d(m, fc){
+  var L = m.L, Hl = m.Hl, ct = Math.min(10, Hl - m.t), r = [];
+  if (fc.copy === 0 && fc.id === 'B') r.push([L/2 - 10, Hl - ct, 20, ct]);
+  if (fc.copy === 0 && fc.id === 'D') r.push([L/2 - 10, 0, 20, 16]);
+  if (fc.copy === 1 && fc.id === 'B') r.push([0.2*L - 15, Hl - 8, 30, 8], [0.8*L - 15, Hl - 8, 30, 8]);
+  if (fc.copy === 1 && fc.id === 'D') r.push([0.2*L - 15, 0, 30, 8], [0.8*L - 15, 0, 30, 8]);
+  return r;
+}
+/* opt: { w, h, dpr, yaw, pitch, open (radianar), show:'all'|'base'|'lid', bg } */
+function draw3d(cv, m, opt){
+  var dpr = opt.dpr || 1, W = opt.w, Hc = opt.h, ctx = cv.getContext('2d');
+  cv.width = Math.round(W*dpr); cv.height = Math.round(Hc*dpr);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  if (opt.bg){ ctx.fillStyle = opt.bg; ctx.fillRect(0, 0, cv.width, cv.height); }
+  var cyw = Math.cos(opt.yaw), syw = Math.sin(opt.yaw), cp = Math.cos(opt.pitch), sp = Math.sin(opt.pitch);
+  var th = opt.open || 0, ct = Math.cos(th), st = Math.sin(th), z0 = m.H - m.Hl, show = opt.show || 'all';
+  var cx = m.L/2, cy = m.B/2, cz = m.H/2;
+  if (show === 'base'){ cz = m.Hb/2; } else if (show === 'lid'){ cz = m.H - m.Hl/2; }
+  var R = 0.5*Math.sqrt(m.L*m.L + (m.B + m.Hl)*(m.B + m.Hl) + (m.H + m.B)*(m.H + m.B));
+  if (show !== 'all') R = 0.5*Math.sqrt(m.L*m.L + m.B*m.B + m.H*m.H);
+  var k = Math.min(W, Hc)*0.48/R, ox = W/2, oy = Hc/2;
+  function rotP(P, lid){ if (!lid || !th) return P; var dy = P[1] - m.B, dz = P[2] - z0; return [P[0], m.B + dy*ct + dz*st, z0 - dy*st + dz*ct]; }
+  function rotV(V, lid){ if (!lid || !th) return V; return [V[0], V[1]*ct + V[2]*st, -V[1]*st + V[2]*ct]; }
+  function view(x, y, z){ var x1 = x*cyw - y*syw, y1 = x*syw + y*cyw; return [x1, -(z*cp + y1*sp), y1*cp - z*sp]; }
+  var light = [-0.45, -0.55, 0.7], ll = Math.hypot(light[0], light[1], light[2]);
+  var list = faces3d(m).filter(function(fc){ return show === 'all' || (show === 'lid') === fc.lid; }).map(function(fc){
+    var O = rotP(fc.O, fc.lid), U = rotV(fc.U, fc.lid), V = rotV(fc.V, fc.lid), n = rotV(fc.n, fc.lid);
+    var o = view(O[0] - cx, O[1] - cy, O[2] - cz), u = view(U[0], U[1], U[2]), v = view(V[0], V[1], V[2]), nn = view(n[0], n[1], n[2]);
+    var depth = o[2] + (u[2]*fc.w + v[2]*fc.h)/2;
+    var lit = (n[0]*light[0] + n[1]*light[1] + n[2]*light[2])/ll;
+    return { fc:fc, o:o, u:u, v:v, front:nn[2] < 0, depth:depth, lit:lit };
+  }).sort(function(a, b){ return b.depth - a.depth; });
+  function col(rgb, f){ return 'rgb(' + rgb.map(function(c){ return Math.round(Math.min(255, c*f)); }).join(',') + ')'; }
+  list.forEach(function(e){
+    var fc = e.fc, pts = m.by[fc.id].pts;
+    ctx.setTransform(dpr*k*e.u[0], dpr*k*e.u[1], dpr*k*e.v[0], dpr*k*e.v[1], dpr*(ox + k*e.o[0]), dpr*(oy + k*e.o[1]));
+    ctx.lineJoin = 'round';
+    var shade = e.front ? 0.62 + 0.38*Math.max(0, e.lit) : 0.5 + 0.3*Math.max(0, -e.lit);
+    ctx.beginPath(); pts.forEach(function(q, i){ if (i) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath();
+    if (e.front){
+      ctx.fillStyle = col([176, 128, 78], shade); ctx.fillRect(0, 0, fc.w, fc.h);
+      ctx.fillStyle = col([233, 205, 160], shade); ctx.fill();
+      ctx.globalAlpha = 0.9;
+      gravPieces(fc.id, fc.copy, GRAV.cur).forEach(function(pc){ ctx.drawImage(pc.c, pc.x, pc.y, pc.w, pc.h); });
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#5b4a2e';
+      hw3d(m, fc).forEach(function(r){ ctx.fillRect(r[0], r[1], r[2], r[3]); });
+    } else {
+      ctx.fillStyle = col([214, 184, 138], shade); ctx.fill();
+    }
+    ctx.lineWidth = 1.1/k; ctx.strokeStyle = 'rgba(70,48,25,.55)'; ctx.stroke();
+  });
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+function draw3dView(){
+  var cv = $('c3d');
+  if (!cv || !current || !V3) return;
+  var w = Math.max(280, cv.clientWidth), h = Math.round(Math.min(440, Math.max(260, w*0.55)));
+  cv.style.height = h + 'px';
+  draw3d(cv, current, { w:w, h:h, dpr:Math.min(2, window.devicePixelRatio || 1), yaw:V3.yaw, pitch:V3.pitch, open:V3.open, show:'all' });
+}
+function anim3d(now){
+  var d = Math.min(1, (now - V3.t0)/450), e = d < 0.5 ? 2*d*d : 1 - Math.pow(-2*d + 2, 2)/2;
+  V3.open = V3.a0 + (V3.target - V3.a0)*e;
+  draw3dView();
+  if (d < 1) requestAnimationFrame(anim3d);
+}
+function set3dOpen(open){
+  V3.a0 = V3.open; V3.target = open ? 1.75 : 0; V3.t0 = performance.now();
+  $('b3d-open').textContent = T(open ? 'b3dClose' : 'b3dOpen');
+  $('b3d-open').setAttribute('aria-pressed', String(!!open));
+  requestAnimationFrame(anim3d);
+}
+(function(){
+  var cv = $('c3d'), drag = null, rq3 = 0;
+  function redraw(){ if (rq3) return; rq3 = requestAnimationFrame(function(){ rq3 = 0; draw3dView(); }); }
+  cv.addEventListener('pointerdown', function(e){ drag = { x:e.clientX, y:e.clientY }; cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); });
+  cv.addEventListener('pointermove', function(e){
+    if (!drag) return;
+    V3.yaw += (e.clientX - drag.x)*0.01;
+    V3.pitch = clamp(V3.pitch + (e.clientY - drag.y)*0.01, -1.45, 1.45);
+    drag = { x:e.clientX, y:e.clientY }; redraw();
+  });
+  function end(){ drag = null; cv.classList.remove('drag'); }
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('keydown', function(e){
+    var d = { ArrowLeft:[-0.15, 0], ArrowRight:[0.15, 0], ArrowUp:[0, -0.12], ArrowDown:[0, 0.12] }[e.key];
+    if (!d) return;
+    e.preventDefault(); V3.yaw += d[0]; V3.pitch = clamp(V3.pitch + d[1], -1.45, 1.45); redraw();
+  });
+  $('b3d-open').addEventListener('click', function(){ set3dOpen(V3.target === 0); });
+  $('b3d-reset').addEventListener('click', function(){ V3.yaw = -0.62; V3.pitch = 0.42; set3dOpen(false); });
+})();
+draw3dView();
+
+/* ---------- PDF-hjelp: sider med tekst og bilete, også frå høgre mot venstre ---------- */
+function pdfWriter(rtl){
+  var pages = [], pg = newPage(), W = PW - 2*PM, x = pg.x, X0 = rtl ? PW - PM : PM, X1 = rtl ? PM : PW - PM;
+  var w = {
+    W:W,
+    next:function(){ pages.push(pg); pg = newPage(); x = pg.x; },
+    need:function(h){ if (pg.y + h > PH - PM - 40) w.next(); },
+    get y(){ return pg.y; }, set y(v){ pg.y = v; }, get ctx(){ return x; },
+    text:function(t, size, opt){
+      opt = opt || {};
+      function st(){ x.font = (opt.bold ? '700 ' : '400 ') + size + 'px ' + PF; x.fillStyle = opt.color || '#1b2730'; x.direction = rtl ? 'rtl' : 'ltr'; x.textAlign = 'start'; }
+      st();
+      var ind = opt.indent || 0;
+      wrapLines(x, t, W - ind).forEach(function(l){ w.need(size*1.35); st(); pg.y += size*1.35; x.fillText(l, rtl ? X0 - ind : X0 + ind, pg.y); });
+    },
+    head:function(t){ w.need(90); pg.y += 26; w.text(t.toUpperCase(), 22, { bold:true, color:'#566570' }); x.fillStyle = '#c6cfd5'; x.fillRect(PM, pg.y + 8, W, 2); pg.y += 14; },
+    image:function(im, iw, ih, maxH){
+      var sc = Math.min(W/iw, (maxH || PH - 2*PM - 160)/ih), h = ih*sc, wd = iw*sc;
+      w.need(h + 16); pg.y += 10;
+      x.drawImage(im, rtl ? PW - PM - wd : PM, pg.y, wd, h); pg.y += h + 6;
+    },
+    letterhead:function(title, nr, dato){
+      var lg = w.logo;
+      if (lg){ var lh = 110; x.drawImage(lg, PM, PM, lh*lg.naturalWidth/lg.naturalHeight, lh); }
+      x.direction = 'ltr'; x.textAlign = 'left'; x.fillStyle = '#1b2730'; x.font = '700 40px ' + PF; x.fillText('Gerhardson AS', PM + 130, PM + 50);
+      x.font = '400 24px ' + PF; x.fillStyle = '#566570'; x.fillText('Sløyd & forming', PM + 130, PM + 86);
+      x.textAlign = 'right'; x.fillStyle = '#1b2730'; x.font = '700 30px ' + PF; x.fillText(title.toUpperCase(), PW - PM, PM + 40);
+      x.font = '400 24px ' + PF; if (nr) x.fillText(nr, PW - PM, PM + 76); if (dato) x.fillText(dato, PW - PM, PM + 108);
+      pg.y = PM + 150; x.fillStyle = '#1b2730'; x.fillRect(PM, pg.y, W, 3); pg.y += 20;
+    },
+    finish:function(foot){
+      pages.push(pg);
+      pages.forEach(function(q, i){
+        q.x.direction = 'ltr'; q.x.font = '400 18px ' + PF; q.x.fillStyle = '#566570'; q.x.textAlign = 'left';
+        q.x.fillText('Gerhardson AS · org.nr. 937 342 985 · ' + BESTILLING.epost, PM, PH - 50);
+        q.x.textAlign = 'right'; q.x.fillText(foot.replace('{i}', i + 1).replace('{n}', pages.length), PW - PM, PH - 50); q.x.textAlign = 'left';
+      });
+      return pages.map(function(q){ return q.c; });
+    }
+  };
+  return w;
+}
+function withLang(l, fn){ var l0 = LANG; LANG = l; try { return fn(); } finally { LANG = l0; } }
+function shot3d(m, opt){
+  var c = document.createElement('canvas');
+  draw3d(c, m, Object.assign({ w:1060, h:560, dpr:1, yaw:-0.62, pitch:0.42, open:0, show:'all', bg:'#ffffff' }, opt));
+  return c;
+}
+
+/* ---------- Monteringsrettleiing (frå 0.23) ---------- */
+function buildGuide(lang){
+  return Promise.all([loadImg(window.SPIKKE_LOGO ? window.SPIKKE_LOGO.src : ''), figImgs()]).then(function(res){
+    return withLang(lang, function(){
+      var m = current, inn = m.inn, glue = $('p-glue').checked, pl = plateOf(curP.plate), w = pdfWriter(!!I18N.rtl[lang]);
+      w.logo = res[0];
+      var fig = {}; res[1].forEach(function(f){ if (f.im && !fig[f.key]) fig[f.key] = f; });
+      var dims = X3(fmt(m.L), fmt(m.B), fmt(m.H)), mat = pl ? T(pl.tre === 'b' ? 'matBirch' : 'matPoplar', { t:fmt(m.t) }) : T('mat', { t:fmt(m.t) });
+      w.letterhead(T('gTitle'), '', datoNn(new Date()));
+      w.text('Spikkeboksen SIGURD – ' + dims + ' mm, ' + mat, 34, { bold:true });
+      w.y += 6; w.text(T('gIntro'), 24);
+      w.head(T('gInPack'));
+      m.parts.forEach(function(pt){ w.text(T('gPart', { n:pt.qty, id:pt.id, name:T(pt.nk || 'p' + pt.id), w:fmt(pt.bw), h:fmt(pt.bh) }), 22); });
+      w.text(T('gHw'), 22);
+      if (glue) w.text(T('gGlueItem'), 22);
+      w.head(T('gTools')); w.text(T('gToolsTxt'), 22);
+      w.head(T('gSteps'));
+      var n = 0;
+      function step(key, img, ih){ n++; w.y += 8; w.text(n + '. ' + T(key, { mail:BESTILLING.epost }), 24, { bold:false }); if (img) w.image(img, img.width || img.naturalWidth, img.height || img.naturalHeight, ih); }
+      var parts = fig['fig-parts'];
+      step('gS1', parts ? parts.im : null, 620);
+      step('gS2');
+      step('gS3', shot3d(m, { show:'base', pitch:0.55 }), 420);
+      step('gS4', shot3d(m, { show:'lid', pitch:0.5 }), 360);
+      if (inn.walls) step('gSWalls', fig['fig-inn'] ? fig['fig-inn'].im : null, 520);
+      if (inn.list) step('gSList');
+      if (inn.tray) step('gSTray');
+      step('gSDry'); step('gSSand');
+      step('gSHw', shot3d(m, { open:1.75, yaw:-0.5, pitch:0.5 }), 460);
+      step('gSFin');
+      w.y += 20; w.text(T('gEnd', { mail:BESTILLING.epost }), 24, { bold:true });
+      return w.finish(T('pdfPage', { nr:'Spikkeboksen SIGURD', i:'{i}', n:'{n}' }));
+    });
+  });
+}
+function guideName(lang){ return 'monteringsrettleiing-spikkeboks-' + Math.round(current.L) + 'x' + Math.round(current.B) + 'x' + Math.round(current.H) + (lang && lang !== 'nn' ? '-' + lang : '') + '.pdf'; }
+
+/* ---------- Mal til utskrift i målestokk 1:1 (frå 0.23, etter F9) ----------
+   Vektor-PDF: delane som heiltrekte svarte liner, graveringa som tynne grå liner, delt på A4 med 10 mm overlapp. */
+function N3(v){ var r = Math.round(v*1000)/1000; return String(Math.abs(r) < 1e-9 ? 0 : r); }
+function pdfStr(s){ return String(s).replace(/[\\()]/g, function(c){ return '\\' + c; }).replace(/[^\x20-\x7e]/g, '-'); }
+function pathOps(pts, ox, oy, closed){
+  return pts.map(function(q, i){ return N3(ox + q[0]) + ' ' + N3(oy + q[1]) + (i ? ' l' : ' m'); }).join(' ') + (closed ? ' h' : '');
+}
+function stadium(hl){
+  var r = (hl.y1 - hl.y0)/2, cy = (hl.y0 + hl.y1)/2, a = hl.x0 + r, b = hl.x1 - r, p = [], i;
+  for (i = 0; i <= 12; i++){ var t1 = -Math.PI/2 + Math.PI*i/12; p.push([b + r*Math.cos(t1), cy + r*Math.sin(t1)]); }
+  for (i = 0; i <= 12; i++){ var t2 = Math.PI/2 + Math.PI*i/12; p.push([a + r*Math.cos(t2), cy + r*Math.sin(t2)]); }
+  return p;
+}
+function tplPlan(){
+  var lay = cutLayout(current, { kerf:0, pw:curO.pw, ph:curO.ph, ref:0, grav:GRAV.cur }), ov = 10;
+  return { lay:lay, ov:ov, sheets:lay.sheets.map(function(sh){
+    function cnt(o){ var nx = Math.max(1, Math.ceil((sh.W - ov)/(o.cw - ov))), ny = Math.max(1, Math.ceil((sh.H - ov)/(o.ch - ov))); return { nx:nx, ny:ny, n:nx*ny, o:o }; }
+    var a = cnt({ cw:190, ch:277, w:595.28, h:841.89 }), b = cnt({ cw:277, ch:190, w:841.89, h:595.28 });
+    return { sh:sh, g:b.n < a.n ? b : a };
+  }) };
+}
+function tplTiles(plan){
+  var m = current, M = 10, ov = plan.ov, k = 72/25.4, out = [], total = 0, no = 0;
+  var dims = Math.round(m.L) + 'x' + Math.round(m.B) + 'x' + Math.round(m.H);
+  plan.sheets.forEach(function(e){ total += e.g.n; });
+  plan.sheets.forEach(function(e, si){
+    var sh = e.sh, g = e.g, o = g.o, cw = o.cw, ch = o.ch;
+    for (var r = 0; r < g.ny; r++) for (var c = 0; c < g.nx; c++){
+      no++;
+      var x0 = c*(cw - ov), y0 = r*(ch - ov), s = 'q 1 0 0 -1 0 ' + N3(o.h) + ' cm ' + N3(k) + ' 0 0 ' + N3(k) + ' 0 0 cm\n';
+      /* Berre delar som ligg (delvis) på dette arket. */
+      var on = sh.placed.filter(function(it){ var pt = it.pt, ax = it.x + pt.bx, ay = it.y + pt.by; return ax < x0 + cw + 1 && ax + pt.bw > x0 - 1 && ay < y0 + ch + 1 && ay + pt.bh > y0 - 1; });
+      s += 'q ' + M + ' ' + M + ' ' + cw + ' ' + ch + ' re W n\n1 0 0 1 ' + N3(M - x0) + ' ' + N3(M - y0) + ' cm\n';
+      if (c < g.nx - 1) s += '0.88 g ' + N3(x0 + cw - ov) + ' ' + N3(y0) + ' ' + ov + ' ' + ch + ' re f\n';
+      if (r < g.ny - 1) s += '0.88 g ' + N3(x0) + ' ' + N3(y0 + ch - ov) + ' ' + cw + ' ' + ov + ' re f\n';
+      s += '0.55 G 0.15 w 1 J 1 j\n';
+      on.forEach(function(it){
+        gravPieces(it.pt.id, it.copy, GRAV.cur).forEach(function(pc){
+          (pc.vec || []).forEach(function(q){ s += pathOps(q.pts.map(function(z){ return [Math.round(z[0]*100)/100, Math.round(z[1]*100)/100]; }), it.x, it.y, q.closed) + ' S\n'; });
+        });
+      });
+      s += '0 G 0.3 w\n';
+      on.forEach(function(it){
+        s += pathOps(it.pts, it.x, it.y, true) + ' S\n';
+        (it.pt.holes || []).forEach(function(hl){ s += pathOps(stadium(hl), it.x, it.y, true) + ' S\n'; });
+      });
+      s += '0.3 g\n';
+      on.forEach(function(it){
+        var pt = it.pt, fs = clamp(Math.min(pt.bw, pt.bh)*0.22, 3, 9), cx = it.x + pt.bx + pt.bw/2, cy = it.y + pt.by + pt.bh/2;
+        s += 'BT /F1 ' + N3(fs) + ' Tf 1 0 0 -1 ' + N3(cx - it.name.length*fs*0.3) + ' ' + N3(cy + fs*0.35) + ' Tm (' + pdfStr(it.name) + ') Tj ET\n';
+      });
+      s += 'Q\n';
+      s += '[2 1.5] 0 d 0.25 w 0.45 G ' + M + ' ' + M + ' ' + cw + ' ' + ch + ' re S [] 0 d\n';
+      var lab = 'Plate ' + (si + 1) + '   ' + String.fromCharCode(65 + r) + (c + 1) + '   (' + no + ' / ' + total + ')';
+      s += '0 g BT /F1 3.6 Tf 1 0 0 -1 ' + M + ' ' + N3(M - 3) + ' Tm (' + pdfStr(lab) + ') Tj ET\n';
+      var bx = M + cw - 50, by = M - 4.4;
+      s += '0 G 0.3 w ' + N3(bx) + ' ' + N3(by) + ' m ' + N3(bx + 50) + ' ' + N3(by) + ' l S ' + N3(bx) + ' ' + N3(by - 1.6) + ' m ' + N3(bx) + ' ' + N3(by + 1.6) + ' l S ' +
+        N3(bx + 50) + ' ' + N3(by - 1.6) + ' m ' + N3(bx + 50) + ' ' + N3(by + 1.6) + ' l S\n';
+      s += 'BT /F1 3 Tf 1 0 0 -1 ' + N3(bx - 13) + ' ' + N3(by + 1) + ' Tm (50 mm) Tj ET\n';
+      s += 'BT /F1 2.8 Tf 1 0 0 -1 ' + M + ' ' + N3(M + ch + 4.5) + ' Tm (' + pdfStr('Spikkeboksen SIGURD ' + dims + ' mm   1:1   100 %') + ') Tj ET\n';
+      s += 'Q\n';
+      out.push({ vec:true, w:o.w, h:o.h, ops:s });
+    }
+  });
+  return out;
+}
+function tplOverview(plan){
+  return loadImg(window.SPIKKE_LOGO ? window.SPIKKE_LOGO.src : '').then(function(logo){
+    var m = current, w = pdfWriter(RTL);
+    w.logo = logo;
+    w.letterhead(T('tplTitle'), '', datoNn(new Date()));
+    w.text('Spikkeboksen SIGURD – ' + X3(fmt(m.L), fmt(m.B), fmt(m.H)) + ' mm', 34, { bold:true });
+    ['tplI1', 'tplI2', 'tplI3', 'tplI4', 'tplI5'].forEach(function(k, i){ w.y += 6; w.text((i + 1) + '. ' + T(k), 23); });
+    plan.sheets.forEach(function(e, si){
+      var sh = e.sh, g = e.g, st = g.o.cw - plan.ov, sv = g.o.ch - plan.ov;
+      w.head(T('tplSheet', { i:si + 1, n:g.n, c:g.nx, r:g.ny }));
+      var c = document.createElement('canvas'), sc = Math.min((PW - 2*PM)/sh.W, 520/sh.H);
+      c.width = Math.ceil(sh.W*sc) + 2; c.height = Math.ceil(sh.H*sc) + 2;
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.strokeStyle = '#1b2730'; x.lineWidth = 1.2;
+      sh.placed.forEach(function(it){
+        x.beginPath(); it.pts.forEach(function(q, i){ var px = (it.x + q[0])*sc + 1, py = (it.y + q[1])*sc + 1; if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.closePath(); x.stroke();
+        x.fillStyle = '#566570'; x.font = '600 ' + Math.max(12, Math.round(Math.min(it.pt.bw, it.pt.bh)*sc*0.22)) + 'px ' + PF; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText(it.name, (it.x + it.pt.bx + it.pt.bw/2)*sc + 1, (it.y + it.pt.by + it.pt.bh/2)*sc + 1);
+      });
+      x.strokeStyle = '#c0392b'; x.setLineDash([6, 4]); x.lineWidth = 1.5; x.font = '700 18px ' + PF; x.fillStyle = '#c0392b'; x.textAlign = 'left'; x.textBaseline = 'top';
+      for (var r = 0; r < g.ny; r++) for (var cc = 0; cc < g.nx; cc++){
+        var rx = cc*st*sc + 1, ry = r*sv*sc + 1, rw = Math.min(g.o.cw, sh.W - cc*st)*sc, rh = Math.min(g.o.ch, sh.H - r*sv)*sc;
+        x.strokeRect(rx, ry, rw, rh); x.fillText(String.fromCharCode(65 + r) + (cc + 1), rx + 6, ry + 6);
+      }
+      w.image(c, c.width, c.height, 560);
+    });
+    return w.finish(T('pdfPage', { nr:'Spikkeboksen SIGURD', i:'{i}', n:'{n}' }));
+  });
+}
+function buildTemplate(){
+  var plan = tplPlan();
+  return tplOverview(plan).then(function(cv){ return makePdf(cv.concat(tplTiles(plan))); });
+}
+
+/* ---------- Prøvebit for skjerebreidda (frå 0.23) ---------- */
+function kerfTestSvg(p){
+  var t = p.t, kf = p.kerf, pl = p.play, R = function(v){ return String(Math.round(v*1000)/1000); };
+  var ks = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3], sp = 12, x0 = 5, y0 = 5, depth = 14, cw = ks.length*sp + 6, chh = 32, cut = [], txt = [];
+  var comb = [[x0, y0]];
+  ks.forEach(function(k, i){
+    var c = x0 + 3 + sp*(i + 0.5), wd = Math.max(0.5, t - k);
+    comb.push([c - wd/2, y0], [c - wd/2, y0 + depth], [c + wd/2, y0 + depth], [c + wd/2, y0]);
+    txt.push('<text x="' + R(c) + '" y="' + R(y0 + depth + 5) + '" font-size="2.8" text-anchor="middle">' + esc(fmt2(k)) + '</text>');
+  });
+  comb.push([x0 + cw, y0], [x0 + cw, y0 + chh], [x0, y0 + chh]);
+  cut.push(comb);
+  txt.push('<text x="' + R(x0 + cw/2) + '" y="' + R(y0 + chh - 4) + '" font-size="2.8" text-anchor="middle">' + esc(T('kerfComb', { t:fmt2(t) })) + '</text>');
+  var sx = x0 + cw + 8;
+  cut.push([[sx, y0], [sx + 20, y0], [sx + 20, y0 + 20], [sx, y0 + 20]]);
+  txt.push('<text x="' + R(sx + 10) + '" y="' + R(y0 + 25) + '" font-size="2.8" text-anchor="middle">20 × 20</text>');
+  /* Fingerprøve med innstillingane i panelet: to fingrar på 8 mm, hol med klaring, begge kompenserte for skjerebreidda. */
+  var fx = sx + 28, bodyH = 16, a = [[8, 16], [24, 32]];
+  var p1 = [[0, t], [a[0][0], t], [a[0][0], 0], [a[0][1], 0], [a[0][1], t], [a[1][0], t], [a[1][0], 0], [a[1][1], 0], [a[1][1], t], [40, t], [40, t + bodyH], [0, t + bodyH]];
+  var p2 = [[0, 0]]; a.forEach(function(s){ p2.push([s[0] - pl/2, 0], [s[0] - pl/2, t], [s[1] + pl/2, t], [s[1] + pl/2, 0]); }); p2.push([40, 0], [40, t + bodyH], [0, t + bodyH]);
+  var ref = current.parts[0].pts, area = function(P){ var s = 0; P.forEach(function(q, i){ var r2 = P[(i + 1) % P.length]; s += q[0]*r2[1] - r2[0]*q[1]; }); return s; };
+  [p1, p2].forEach(function(P, i){
+    if ((area(P) > 0) !== (area(ref) > 0)) P.reverse();
+    var Q = kf > 0 ? offsetPoly(P, kf/2) : P, ox = fx + i*48;
+    cut.push(Q.map(function(q){ return [ox + q[0], y0 + q[1]]; }));
+  });
+  txt.push('<text x="' + R(fx + 44) + '" y="' + R(y0 + t + bodyH + 5) + '" font-size="2.8" text-anchor="middle">' + esc(T('kerfFinger', { k:fmt2(kf), p:fmt2(pl) })) + '</text>');
+  var W = fx + 96 + 5, H = y0 + Math.max(chh, t + bodyH + 8) + 5;
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="' + R(W) + 'mm" height="' + R(H) + 'mm" viewBox="0 0 ' + R(W) + ' ' + R(H) + '">\n' +
+    '  <title>Spikkeboksen SIGURD – prøvebit, plate ' + fmt2(t) + ' mm</title>\n' +
+    '  <!-- Kam: spor med breidd plate minus 0 til 0,3 mm. Firkant 20 x 20 mm utan kompensasjon. Fingerprøve med skjerebreidd ' + fmt2(kf) + ' mm og klaring ' + fmt2(pl) + ' mm. Svart tekst = gravering, raud linje = skjering. -->\n' +
+    '  <g id="tekst" fill="#000000" font-family="Arial, Helvetica, sans-serif">\n    ' + txt.join('\n    ') + '\n  </g>\n' +
+    '  <g id="skjer" fill="none" stroke="#ff0000" stroke-width="0.1">\n' + cut.map(function(P){ return '    <path d="M' + P.map(function(q){ return R(q[0]) + ' ' + R(q[1]); }).join(' L') + ' Z"/>'; }).join('\n') + '\n  </g>\n</svg>\n';
+}
+
+/* ---------- Lagra og opna design (frå 0.23) ---------- */
+function designData(){
+  var g = GRAV.img;
+  function enc(x, def){ return !x ? null : x === def ? 'standard' : x.c.toDataURL('image/png'); }
+  return { app:'Spikkeboksen SIGURD', type:'design', versjon:APP.versjon, dato:datoNn(new Date()), mal:curP, gravering:readGrav(), lim:$('p-glue').checked,
+    bilete:{ short:enc(g.short, GRAV.motif), long:enc(g.long), top:enc(g.top), bottom:enc(g.bottom, GRAV.logo) } };
+}
+function applyDesign(d){
+  if (d && d.design) d = d.design;
+  if (!d || typeof d !== 'object' || !d.mal || typeof d.mal !== 'object') throw new Error('format');
+  fillForm(Object.assign({}, REV.p, d.mal));
+  if (typeof syncMach === 'function') syncMach();
+  if (d.gravering && !Array.isArray(d.gravering)) GF.forEach(function(f){
+    var k = f[0].slice(2), v = d.gravering[k], el = $(f[0]);
+    if (v === undefined || v === null) return;
+    if (f[1] === 'chk') el.checked = !!v; else el.value = String(v);
+  });
+  if (typeof d.lim === 'boolean') $('p-glue').checked = d.lim;
+  var b = d.bilete || {}, pending = 0;
+  function done(){ gravNames(); render(); }
+  ['short', 'long', 'top', 'bottom'].forEach(function(s){
+    var v = b[s];
+    if (v === undefined) return;
+    if (v === null){ GRAV.img[s] = null; return; }
+    if (v === 'standard'){ GRAV.img[s] = s === 'short' ? GRAV.motif : s === 'bottom' ? GRAV.logo : null; return; }
+    if (typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(v)){
+      pending++;
+      prepImage(v, s, function(im){ if (im) GRAV.img[s] = im; if (--pending === 0) done(); });
+    }
+  });
+  if (!pending) done();
+}
+function msgIn(id, t){ var el = $(id); el.hidden = !t; el.textContent = t || ''; }
+function saveWithMsg(msgId, name, data){
+  return saveFile(name, data).then(function(){ msgIn(msgId, T('dlSaved', { name:iso(name) })); },
+    function(err){ var code = err && err.code; msgIn(msgId, code === 'declined' ? T('dlDeclined') : code === 'rate_limited' ? T('dlRate') : T('dlFail', { name:iso(name) })); });
+}
+$('btn-save').addEventListener('click', function(){
+  var m = current, name = 'spikkeboks-' + Math.round(m.L) + 'x' + Math.round(m.B) + 'x' + Math.round(m.H) + '.json';
+  saveWithMsg('design-msg', name, JSON.stringify(designData(), null, 1));
+});
+$('btn-open').addEventListener('click', function(){ $('f-open').click(); });
+$('f-open').addEventListener('change', function(){
+  var f = this.files && this.files[0], inp = this;
+  if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    try { applyDesign(JSON.parse(rd.result)); msgIn('design-msg', T('openOk')); }
+    catch (e) { msgIn('design-msg', T('openBad')); }
+    inp.value = '';
+  };
+  rd.onerror = function(){ msgIn('design-msg', T('openBad')); inp.value = ''; };
+  rd.readAsText(f);
+});
+$('btn-kerf').addEventListener('click', function(){
+  saveWithMsg('kerf-msg', 'provebit-skjerebreidd-' + fmt2(curP.t).replace(',', '.') + 'mm.svg', kerfTestSvg(curP));
+});
+function busy(btn, key, job, msgId){
+  /* Knappeteksten er ein fast tekst som blir bytt ved språkval; han må koplast til den nye tekstnoden etterpå. */
+  var node = btn.firstChild, ent = STATIC.filter(function(e){ return e[0] === node; })[0], label = btn.textContent;
+  function back(){ btn.disabled = false; btn.textContent = ent ? T(ent[1]) : label; if (ent) ent[0] = btn.firstChild; }
+  btn.disabled = true; btn.textContent = T(key);
+  return job().then(function(r){ back(); return r; }, function(e){ back(); msgIn(msgId, T('oBuildFail')); throw e; });
+}
+$('btn-tpl').addEventListener('click', function(){
+  var btn = this, m = current;
+  busy(btn, 'tplMaking', buildTemplate, 'cut-msg').then(function(pdf){
+    saveWithMsg('cut-msg', 'mal-1til1-spikkeboks-' + Math.round(m.L) + 'x' + Math.round(m.B) + 'x' + Math.round(m.H) + '.pdf', pdf);
+  }, function(){});
+});
+['btn-guide', 'btn-guide2'].forEach(function(id){
+  $(id).addEventListener('click', function(){
+    var btn = this, l = LANG, mid = id === 'btn-guide' ? 'cut-msg' : 'pris-msg';
+    busy(btn, 'guideMaking', function(){ return buildGuide(l).then(makePdf); }, mid).then(function(pdf){ saveWithMsg(mid, guideName(l), pdf); }, function(){});
+  });
+});
+
 /* Skjerefil: nedlasting der sida får lov, elles kopiering av koden. */
 function cutMsg(t){ var el = $('cut-msg'); el.hidden = !t; el.textContent = t || ''; }
 function findDownloads(){
@@ -3265,7 +3768,11 @@ $('cut-actions').addEventListener('click', function(e){
 
 var raf = 0;
 if (window.ResizeObserver){
-  new ResizeObserver(function(){
+  var lastW = 0;
+  new ResizeObserver(function(en){
+    var w = Math.round(en[0].contentRect.width);
+    if (w === lastW) return;
+    lastW = w;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(renderFigures);
   }).observe($('fig-assembly'));
@@ -3274,7 +3781,7 @@ if (window.ResizeObserver){
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderFigures);
 
-window.spikkeboks = { traceAlpha:traceAlpha, clipBand:clipBand, GRAV:GRAV, gravFaces:gravFaces, readGrav:readGrav, prepImage:prepImage, T:T, setLang:setLang, I18N:I18N, model:model, REV:REV, DEMO:DEMO, APP:APP, cutLayout:cutLayout, cutSvg:cutSvg, offsetPoly:offsetPoly, simplify:simplify, fileName:fileName, buildOrder:buildOrder, makeZip:makeZip, makePdf:makePdf, orderData:orderData, orderText:orderText, BESTILLING:BESTILLING, openOrder:openOrder, PLATER:PLATER, PRIS:PRIS, plateOf:plateOf, laserTid:laserTid, prisOverslag:prisOverslag, renderPris:renderPris, render:render };
+window.spikkeboks = { traceAlpha:traceAlpha, clipBand:clipBand, GRAV:GRAV, gravFaces:gravFaces, readGrav:readGrav, prepImage:prepImage, T:T, setLang:setLang, I18N:I18N, model:model, REV:REV, DEMO:DEMO, APP:APP, cutLayout:cutLayout, cutSvg:cutSvg, offsetPoly:offsetPoly, simplify:simplify, fileName:fileName, buildOrder:buildOrder, makeZip:makeZip, makePdf:makePdf, orderData:orderData, orderText:orderText, BESTILLING:BESTILLING, openOrder:openOrder, PLATER:PLATER, PRIS:PRIS, plateOf:plateOf, laserTid:laserTid, prisOverslag:prisOverslag, renderPris:renderPris, render:render, draw3d:draw3d, buildGuide:buildGuide, buildTemplate:buildTemplate, tplPlan:tplPlan, kerfTestSvg:kerfTestSvg, designData:designData, applyDesign:applyDesign, V3:V3 };
 })();
 </script>
 </body>
