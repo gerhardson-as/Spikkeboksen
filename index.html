@@ -404,8 +404,8 @@ svg text.roomt{fill:var(--ply-line); font-size:12px; font-variant-numeric:tabula
               <label class="check"><input type="checkbox" id="p-tray">Ta med laus boks</label>
               <div class="field wide"><label for="p-kvile">Kviler på</label><div class="inp"><select id="p-kvile">
                 <option value="vegger">skilleveggane</option>
-                <option value="korts">bærelister langs kortsidene</option>
-                <option value="langs">bærelister langs langsidene</option>
+                <option value="korts">ekstra veggar innvendig på kortsidene</option>
+                <option value="langs">ekstra veggar innvendig på langsidene</option>
                 <option value="botn">botnen</option>
               </select></div></div>
               <div class="field"><label for="p-hk">Kvilehøgd</label><div class="inp"><input id="p-hk" type="number" inputmode="decimal" step="1"><span>mm</span></div></div>
@@ -717,7 +717,7 @@ svg text.roomt{fill:var(--ply-line); font-size:12px; font-variant-numeric:tabula
           <li>Kantlistene ligg langs langsidene, der hengslene og låsen blir skrudde fast. Dei ligg i flukt med kanten på underdel og lok og blir limte til innsida. Kortsidene treng ingen lister. Listene gjer opninga smalare, så den lause boksen er gjord tilsvarande smalare, og skilleveggane må setjast inn før listene blir limte.</li>
           <li>Graveringa ligg i skjerefila som gråtonebilete i laget «graver». Om Beam Studio les bileta rett, og korleis dei blir graverte i kryssfineren, er ikkje prøvd.</li>
           <li>Skilleveggane er eit laust kryss. Veggane grip i kvarandre med halve spor og står i boksen utan hol i ytterveggene. Vegger som berre går éin veg, må limast.</li>
-          <li>Bærelistene står på botnen inntil veggene og blir limte fast.</li>
+          <li>Dei ekstra veggane står på botnen inntil kortsidene eller langsidene og blir limte fast. Den lause boksen kviler på toppen av dei.</li>
         </ul>
       </section>
 
@@ -769,7 +769,7 @@ hInn:"Innreiing", walls:"Skilleveggar", nx:"Tverrvegger", pcsU:"stk", ny:"Langsv
 romx:"Rom langs lengda, frå venstre", romy:"Rom langs breidda, frå framsida",
 roomHint:"Romma skriv du som tal skilde med mellomrom, til dømes 120 60. Det siste rommet får resten.",
 tray:"Laus boks", trayOn:"Ta med laus boks", restsOn:"Kviler på",
-onVegger:"skilleveggane", onKorts:"bærelister langs kortsidene", onLangs:"bærelister langs langsidene", onBotn:"botnen",
+onVegger:"skilleveggane", onKorts:"ekstra veggar innvendig på kortsidene", onLangs:"ekstra veggar innvendig på langsidene", onBotn:"botnen",
 hk:"Kvilehøgd", ht:"Høgd, utvendig", lt:"Lengd, utvendig (0 = full lengd)",
 common:"Felles", c:"Klaring rundt lause delar", cHint:"Klaringa gjeld på kvar side av veggene, listene og den lause boksen.", demo:"Fyll inn eit døme",
 capInn:"Øvst eit snitt på langs gjennom boksen. Nedst underdelen sett ovanfrå utan lok og laus boks, med kantlistene langs kanten og innvendige mål på kvart rom. Den stipla blå linja viser kvar den lause boksen står.",
@@ -787,7 +787,7 @@ o4:"Beslag: type, storleik og plassering av spenne og hengsler er ikkje bestemt.
 o5:"Kantlistene ligg langs langsidene, der hengslene og låsen blir skrudde fast. Dei ligg i flukt med kanten på underdel og lok og blir limte til innsida. Kortsidene treng ingen lister. Listene gjer opninga smalare, så den lause boksen er gjord tilsvarande smalare, og skilleveggane må setjast inn før listene blir limte.",
 o6:"Graveringa ligg i skjerefila som gråtonebilete i laget «graver». Om Beam Studio les bileta rett, og korleis dei blir graverte i kryssfineren, er ikkje prøvd.",
 o7:"Skilleveggane er eit laust kryss. Veggane grip i kvarandre med halve spor og står i boksen utan hol i ytterveggene. Vegger som berre går éin veg, må limast.",
-o8:"Bærelistene står på botnen inntil veggene og blir limte fast.",
+o8:"Dei ekstra veggane står på botnen inntil kortsidene eller langsidene og blir limte fast. Den lause boksen kviler på toppen av dei.",
 hAbout:"Om skissa",
 about:"Laga av Reidar Vik med ClaudeAI. Skissa brukar ikkje KI når ho er i bruk. Alle utrekningar skjer i nettlesaren, og berre skrifttypane blir henta frå nettet.",
 ver:"Versjon", date:"Dato", change:"Endring",
@@ -801,7 +801,7 @@ ariaParts:"Deleteikning av {n} ulike delar til boks, lok og innreiing",
 ariaInn:"Innreiing: snitt på langs og underdelen sett ovanfrå, innvendig {dims} mm",
 ariaCut:"Utlegg av {n} delar på {k} plater à {plate} mm",
 pcs:"{n} stk", plate1:"Plate {plate}", plateN:"Plate {i} av {n} · {plate}",
-pA:"Lokplate", pB:"Langside lok", pC:"Kortside lok", pD:"Langside underdel", pE:"Kortside underdel", pF:"Botn", pG:"Langsvegg", pH:"Tverrvegg", pI:"Bæreliste", pJ:"Botn laus boks", pK:"Langside laus boks", pL:"Kortside laus boks", pM:"Kantlist lang", pN:"Kantlist kort",
+pA:"Lokplate", pB:"Langside lok", pC:"Kortside lok", pD:"Langside underdel", pE:"Kortside underdel", pF:"Botn", pG:"Langsvegg", pH:"Tverrvegg", pI:"Kvilevegg", pJ:"Botn laus boks", pK:"Langside laus boks", pL:"Kortside laus boks", pM:"Kantlist lang", pN:"Kantlist kort",
 flL:"Lengda", flB:"Breidda", flH:"Høgda", flt:"Platetjukkleiken", fllw:"Listbreidda", fllok:"Lokhøgda", flf:"Fingerbreidda", flkerf:"Skjerebreidda", flpw:"Platebreidda", flph:"Platehøgda", flc:"Klaringa", flnx:"Talet på tverrvegger", flny:"Talet på langsvegger", flhs:"Høgda på veggane", flhk:"Kvilehøgda",
 flht:"Høgda på den lause boksen", fllt:"Lengda på den lause boksen",
 errMissing:"{label} manglar. Skriv eit tal mellom {lo} og {hi}{unit}. Skissa brukar {v}.",
@@ -809,7 +809,7 @@ errRange:"{label} må vera mellom {lo} og {hi}{unit}. Skissa brukar {v}.",
 errMissing0:"{label} manglar. Skriv eit tal mellom {lo} og {hi}{unit}, eller 0 for full lengd. Skissa brukar {v}.",
 errRange0:"{label} må vera mellom {lo} og {hi}{unit}, eller 0 for full lengd. Skissa brukar {v}.",
 innSupport:"Den lause boksen treng minst to vegger same veg, eller eitt kryss, å kvila på. Legg til vegger. Den lause boksen er ikkje teken med.",
-innBottom:"Den lause boksen kan ikkje stå på botnen når det står skilleveggar der. Vel skilleveggane eller bærelister. Den lause boksen er ikkje teken med.",
+innBottom:"Den lause boksen kan ikkje stå på botnen når det står skilleveggar der. Vel skilleveggane eller ekstra veggar. Den lause boksen er ikkje teken med.",
 innRooms:"{label}: skriv {n} tal skilde med mellomrom, eitt for kvart rom utanom det siste. Kvart rom må vera minst {min} mm, og romma deler {sum} mm. Romma er no like store.",
 stList:"Kantlister på {dims} mm ligg langs innsida av langsidene på underdel og lok, der hengslene og låsen blir skrudde fast.",
 stNone:"Boksen har inga innreiing. Legg inn skilleveggar eller ein laus boks, eller prøv eit døme.",
@@ -817,8 +817,8 @@ stCross:"{n} rom med {h} mm høge skilleveggar, sette saman som eit laust kryss.
 stGlue:"{n} rom med {h} mm høge skilleveggar, som må limast fast.",
 stBefore:"Set dei inn før kantlistene blir limte.",
 stTrayVegger:"Den lause boksen er {dims} mm utvendig og kviler på skilleveggane, {hk} mm over botnen. Det er {gap} mm opp til loket.",
-stTrayKorts:"Den lause boksen er {dims} mm utvendig og kviler på bærelister langs kortsidene, {hk} mm over botnen. Det er {gap} mm opp til loket.",
-stTrayLangs:"Den lause boksen er {dims} mm utvendig og kviler på bærelister langs langsidene, {hk} mm over botnen. Det er {gap} mm opp til loket.",
+stTrayKorts:"Den lause boksen er {dims} mm utvendig og kviler på ekstra veggar innvendig på kortsidene, {hk} mm over botnen. Det er {gap} mm opp til loket.",
+stTrayLangs:"Den lause boksen er {dims} mm utvendig og kviler på ekstra veggar innvendig på langsidene, {hk} mm over botnen. Det er {gap} mm opp til loket.",
 stTrayBotn:"Den lause boksen er {dims} mm utvendig og står på botnen. Det er {gap} mm opp til loket.",
 mUt:"utvendig", mInn:"innvendig",
 sumFing:" Eigne fingrar: {fw} mm med {fs} mm mellomrom, minst {fe} mm i endane.", sumPlay:" Klaring i fingerskøytane {v} mm.", sumXl:" Sliperom {v} mm.",
@@ -866,7 +866,7 @@ hInn:"Innredning", walls:"Skillevegger", nx:"Tverrvegger", pcsU:"stk", ny:"Langs
 romx:"Rom langs lengden, fra venstre", romy:"Rom langs bredden, fra forsiden",
 roomHint:"Rommene skriver du som tall skilt med mellomrom, for eksempel 120 60. Det siste rommet får resten.",
 tray:"Løs boks", trayOn:"Ta med løs boks", restsOn:"Hviler på",
-onVegger:"skilleveggene", onKorts:"bærelister langs kortsidene", onLangs:"bærelister langs langsidene", onBotn:"bunnen",
+onVegger:"skilleveggene", onKorts:"ekstra vegger innvendig på kortsidene", onLangs:"ekstra vegger innvendig på langsidene", onBotn:"bunnen",
 hk:"Hvilehøyde", ht:"Høyde, utvendig", lt:"Lengde, utvendig (0 = full lengde)",
 common:"Felles", c:"Klaring rundt løse deler", cHint:"Klaringen gjelder på hver side av veggene, listene og den løse boksen.", demo:"Fyll inn et eksempel",
 capInn:"Øverst et snitt på langs gjennom boksen. Nederst underdelen sett ovenfra uten lokk og løs boks, med kantlistene langs kanten og innvendige mål på hvert rom. Den stiplede blå linjen viser hvor den løse boksen står.",
@@ -884,7 +884,7 @@ o4:"Beslag: type, størrelse og plassering av spenne og hengsler er ikke bestemt
 o5:"Kantlistene ligger langs langsidene, der hengslene og låsen skrus fast. De ligger i flukt med kanten på underdel og lokk og limes til innsiden. Kortsidene trenger ingen lister. Listene gjør åpningen smalere, så den løse boksen er gjort tilsvarende smalere, og skilleveggene må settes inn før listene limes.",
 o6:"Graveringen ligger i skjærefilen som gråtonebilder i laget «graver». Om Beam Studio leser bildene riktig, og hvordan de blir gravert i kryssfineren, er ikke prøvd.",
 o7:"Skilleveggene er et løst kryss. Veggene griper i hverandre med halve spor og står i boksen uten hull i ytterveggene. Vegger som bare går én vei, må limes.",
-o8:"Bærelistene står på bunnen inntil veggene og blir limt fast.",
+o8:"De ekstra veggene står på bunnen inntil kortsidene eller langsidene og limes fast. Den løse boksen hviler på toppen av dem.",
 hAbout:"Om skissen",
 about:"Laget av Reidar Vik med ClaudeAI. Skissen bruker ikke KI når den er i bruk. Alle utregninger skjer i nettleseren, og bare skrifttypene blir hentet fra nettet.",
 ver:"Versjon", date:"Dato", change:"Endring",
@@ -898,7 +898,7 @@ ariaParts:"Deletegning av {n} ulike deler til boks, lokk og innredning",
 ariaInn:"Innredning: snitt på langs og underdelen sett ovenfra, innvendig {dims} mm",
 ariaCut:"Utlegg av {n} deler på {k} plater à {plate} mm",
 pcs:"{n} stk", plate1:"Plate {plate}", plateN:"Plate {i} av {n} · {plate}",
-pA:"Lokkplate", pB:"Langside lokk", pC:"Kortside lokk", pD:"Langside underdel", pE:"Kortside underdel", pF:"Bunn", pG:"Langsvegg", pH:"Tverrvegg", pI:"Bærelist", pJ:"Bunn løs boks", pK:"Langside løs boks", pL:"Kortside løs boks", pM:"Kantlist lang", pN:"Kantlist kort",
+pA:"Lokkplate", pB:"Langside lokk", pC:"Kortside lokk", pD:"Langside underdel", pE:"Kortside underdel", pF:"Bunn", pG:"Langsvegg", pH:"Tverrvegg", pI:"Hvilevegg", pJ:"Bunn løs boks", pK:"Langside løs boks", pL:"Kortside løs boks", pM:"Kantlist lang", pN:"Kantlist kort",
 flL:"Lengden", flB:"Bredden", flH:"Høyden", flt:"Platetykkelsen", fllw:"Listbredden", fllok:"Lokkhøyden", flf:"Fingerbredden", flkerf:"Skjærebredden", flpw:"Platebredden", flph:"Platehøyden", flc:"Klaringen", flnx:"Antall tverrvegger", flny:"Antall langsvegger", flhs:"Høyden på veggene", flhk:"Hvilehøyden",
 flht:"Høyden på den løse boksen", fllt:"Lengden på den løse boksen",
 errMissing:"{label} mangler. Skriv et tall mellom {lo} og {hi}{unit}. Skissen bruker {v}.",
@@ -906,7 +906,7 @@ errRange:"{label} må være mellom {lo} og {hi}{unit}. Skissen bruker {v}.",
 errMissing0:"{label} mangler. Skriv et tall mellom {lo} og {hi}{unit}, eller 0 for full lengde. Skissen bruker {v}.",
 errRange0:"{label} må være mellom {lo} og {hi}{unit}, eller 0 for full lengde. Skissen bruker {v}.",
 innSupport:"Den løse boksen trenger minst to vegger samme vei, eller ett kryss, å hvile på. Legg til vegger. Den løse boksen er ikke tatt med.",
-innBottom:"Den løse boksen kan ikke stå på bunnen når det står skillevegger der. Velg skilleveggene eller bærelister. Den løse boksen er ikke tatt med.",
+innBottom:"Den løse boksen kan ikke stå på bunnen når det står skillevegger der. Velg skilleveggene eller ekstra vegger. Den løse boksen er ikke tatt med.",
 innRooms:"{label}: skriv {n} tall skilt med mellomrom, ett for hvert rom unntatt det siste. Hvert rom må være minst {min} mm, og rommene deler {sum} mm. Rommene er nå like store.",
 stList:"Kantlister på {dims} mm ligger langs innsiden av langsidene på underdel og lokk, der hengslene og låsen skrus fast.",
 stNone:"Boksen har ingen innredning. Legg inn skillevegger eller en løs boks, eller prøv et eksempel.",
@@ -914,8 +914,8 @@ stCross:"{n} rom med {h} mm høye skillevegger, satt sammen som et løst kryss."
 stGlue:"{n} rom med {h} mm høye skillevegger, som må limes fast.",
 stBefore:"Sett dem inn før kantlistene blir limt.",
 stTrayVegger:"Den løse boksen er {dims} mm utvendig og hviler på skilleveggene, {hk} mm over bunnen. Det er {gap} mm opp til lokket.",
-stTrayKorts:"Den løse boksen er {dims} mm utvendig og hviler på bærelister langs kortsidene, {hk} mm over bunnen. Det er {gap} mm opp til lokket.",
-stTrayLangs:"Den løse boksen er {dims} mm utvendig og hviler på bærelister langs langsidene, {hk} mm over bunnen. Det er {gap} mm opp til lokket.",
+stTrayKorts:"Den løse boksen er {dims} mm utvendig og hviler på ekstra vegger innvendig på kortsidene, {hk} mm over bunnen. Det er {gap} mm opp til lokket.",
+stTrayLangs:"Den løse boksen er {dims} mm utvendig og hviler på ekstra vegger innvendig på langsidene, {hk} mm over bunnen. Det er {gap} mm opp til lokket.",
 stTrayBotn:"Den løse boksen er {dims} mm utvendig og står på bunnen. Det er {gap} mm opp til lokket.",
 cutBig:"Del {ids} er større enn platen på {plate} mm. Øk platemålene.",
 cutOne:"Utlegget krever {size} mm og får plass på én plate. Skjærelinjene måler {line} mm ytterst.",
@@ -957,7 +957,7 @@ hInn:"Interior", walls:"Dividers", nx:"Cross dividers", pcsU:"pcs", ny:"Lengthwi
 romx:"Compartments along the length, from the left", romy:"Compartments along the width, from the front",
 roomHint:"Enter the compartments as numbers separated by spaces, for example 120 60. The last compartment gets the rest.",
 tray:"Loose tray", trayOn:"Include a loose tray", restsOn:"Rests on",
-onVegger:"the dividers", onKorts:"support rails along the short sides", onLangs:"support rails along the long sides", onBotn:"the bottom",
+onVegger:"the dividers", onKorts:"extra walls inside the short sides", onLangs:"extra walls inside the long sides", onBotn:"the bottom",
 hk:"Rest height", ht:"Height, outside", lt:"Length, outside (0 = full length)",
 common:"Shared", c:"Clearance around loose parts", cHint:"The clearance applies on each side of the dividers, the rails and the loose tray.", demo:"Fill in an example",
 capInn:"Top: a lengthwise section through the box. Bottom: the base seen from above without the lid and the loose tray, with the rim strips along the edge and the inside dimensions of each compartment. The dashed blue line shows where the loose tray sits.",
@@ -975,7 +975,7 @@ o4:"Hardware: the type, size and position of the clasp and hinges are not decide
 o5:"The rim strips run along the long sides, where the hinges and the latch are screwed on. They sit flush with the rim of the base and the lid and are glued to the inside. The short sides need no strips. The strips make the opening narrower, so the loose tray is made correspondingly narrower, and the dividers must be put in before the strips are glued.",
 o6:"The engraving is in the cut file as greyscale images in the layer “graver”. Whether Beam Studio reads the images correctly, and how they engrave in plywood, has not been tested.",
 o7:"The dividers form a loose cross. They interlock with half-depth slots and stand in the box without holes in the outer walls. Dividers that run in one direction only must be glued.",
-o8:"The support rails stand on the bottom against the walls and are glued in place.",
+o8:"The extra walls stand on the bottom against the short or long sides and are glued in place. The loose tray rests on top of them.",
 hAbout:"About the sketch",
 about:"Made by Reidar Vik with ClaudeAI. The sketch does not use AI when in use. All calculations happen in the browser, and only the fonts are fetched from the internet.",
 ver:"Version", date:"Date", change:"Change",
@@ -989,14 +989,14 @@ ariaParts:"Part drawing of {n} different parts for box, lid and interior",
 ariaInn:"Interior: lengthwise section and the base seen from above, inside {dims} mm",
 ariaCut:"Layout of {n} parts on {k} sheets of {plate} mm",
 pcs:"{n} pcs", plate1:"Sheet {plate}", plateN:"Sheet {i} of {n} · {plate}",
-pA:"Lid top", pB:"Lid long side", pC:"Lid short side", pD:"Base long side", pE:"Base short side", pF:"Bottom", pG:"Lengthwise divider", pH:"Cross divider", pI:"Support rail", pJ:"Tray bottom", pK:"Tray long side", pL:"Tray short side", pM:"Rim strip, long", pN:"Rim strip, short",
+pA:"Lid top", pB:"Lid long side", pC:"Lid short side", pD:"Base long side", pE:"Base short side", pF:"Bottom", pG:"Lengthwise divider", pH:"Cross divider", pI:"Support wall", pJ:"Tray bottom", pK:"Tray long side", pL:"Tray short side", pM:"Rim strip, long", pN:"Rim strip, short",
 flht:"The height of the loose tray", fllt:"The length of the loose tray",
 errMissing:"{label} is missing. Enter a number between {lo} and {hi}{unit}. The sketch uses {v}.",
 errRange:"{label} must be between {lo} and {hi}{unit}. The sketch uses {v}.",
 errMissing0:"{label} is missing. Enter a number between {lo} and {hi}{unit}, or 0 for full length. The sketch uses {v}.",
 errRange0:"{label} must be between {lo} and {hi}{unit}, or 0 for full length. The sketch uses {v}.",
 innSupport:"The loose tray needs at least two dividers in the same direction, or one cross, to rest on. Add dividers. The loose tray is left out.",
-innBottom:"The loose tray cannot stand on the bottom when there are dividers there. Choose the dividers or support rails. The loose tray is left out.",
+innBottom:"The loose tray cannot stand on the bottom when there are dividers there. Choose the dividers or extra walls. The loose tray is left out.",
 innRooms:"{label}: enter {n} numbers separated by spaces, one for each compartment except the last. Each compartment must be at least {min} mm, and the compartments share {sum} mm. The compartments are now equal in size.",
 stList:"Rim strips of {dims} mm run along the inside of the long sides of the base and the lid, where the hinges and the latch are screwed on.",
 stNone:"The box has no interior. Add dividers or a loose tray, or try an example.",
@@ -1004,8 +1004,8 @@ stCross:"{n} compartments with {h} mm high dividers, assembled as a loose cross.
 stGlue:"{n} compartments with {h} mm high dividers, which must be glued in place.",
 stBefore:"Put them in before the rim strips are glued.",
 stTrayVegger:"The loose tray is {dims} mm outside and rests on the dividers, {hk} mm above the bottom. There is {gap} mm up to the lid.",
-stTrayKorts:"The loose tray is {dims} mm outside and rests on support rails along the short sides, {hk} mm above the bottom. There is {gap} mm up to the lid.",
-stTrayLangs:"The loose tray is {dims} mm outside and rests on support rails along the long sides, {hk} mm above the bottom. There is {gap} mm up to the lid.",
+stTrayKorts:"The loose tray is {dims} mm outside and rests on extra walls inside the short sides, {hk} mm above the bottom. There is {gap} mm up to the lid.",
+stTrayLangs:"The loose tray is {dims} mm outside and rests on extra walls inside the long sides, {hk} mm above the bottom. There is {gap} mm up to the lid.",
 stTrayBotn:"The loose tray is {dims} mm outside and stands on the bottom. There is {gap} mm up to the lid.",
 cutBig:"Part {ids} is larger than the sheet of {plate} mm. Increase the sheet size.",
 cutOne:"The layout needs {size} mm and fits on one sheet. The cut lines measure {line} mm at the outermost.",
@@ -1048,7 +1048,7 @@ hInn:"Inneneinteilung", walls:"Trennwände", nx:"Querwände", pcsU:"Stk.", ny:"L
 romx:"Fächer in der Länge, von links", romy:"Fächer in der Breite, von vorn",
 roomHint:"Die Fächer als Zahlen mit Leerzeichen eingeben, zum Beispiel 120 60. Das letzte Fach erhält den Rest.",
 tray:"Loser Einsatz", trayOn:"Losen Einsatz hinzufügen", restsOn:"Liegt auf",
-onVegger:"den Trennwänden", onKorts:"Auflageleisten an den Schmalseiten", onLangs:"Auflageleisten an den Längsseiten", onBotn:"dem Boden",
+onVegger:"den Trennwänden", onKorts:"zusätzliche Wände innen an den Schmalseiten", onLangs:"zusätzliche Wände innen an den Längsseiten", onBotn:"dem Boden",
 hk:"Auflagehöhe", ht:"Höhe, außen", lt:"Länge, außen (0 = volle Länge)",
 common:"Gemeinsam", c:"Spiel um lose Teile", cHint:"Das Spiel gilt auf jeder Seite der Wände, der Leisten und des losen Einsatzes.", demo:"Beispiel einfüllen",
 capInn:"Oben ein Längsschnitt durch den Kasten. Unten das Unterteil von oben ohne Deckel und losen Einsatz, mit den Randleisten am Rand und den Innenmaßen jedes Fachs. Die gestrichelte blaue Linie zeigt, wo der lose Einsatz steht.",
@@ -1066,7 +1066,7 @@ o4:"Beschläge: Art, Größe und Position von Verschluss und Scharnieren sind ni
 o5:"Die Randleisten liegen an den Längsseiten, wo die Scharniere und der Verschluss angeschraubt werden. Sie liegen bündig mit dem Rand von Unterteil und Deckel und werden innen angeleimt. Die Schmalseiten brauchen keine Leisten. Die Leisten machen die Öffnung schmaler, deshalb ist der lose Einsatz entsprechend schmaler, und die Trennwände müssen eingesetzt werden, bevor die Leisten angeleimt werden.",
 o6:"Die Gravur liegt in der Schneidedatei als Graustufenbilder in der Ebene „graver“. Ob Beam Studio die Bilder richtig liest und wie sie in Sperrholz graviert werden, ist nicht getestet.",
 o7:"Die Trennwände bilden ein loses Kreuz. Sie greifen mit halbhohen Schlitzen ineinander und stehen ohne Löcher in den Außenwänden im Kasten. Wände, die nur in eine Richtung laufen, müssen geleimt werden.",
-o8:"Die Auflageleisten stehen auf dem Boden an den Wänden und werden angeleimt.",
+o8:"Die zusätzlichen Wände stehen auf dem Boden an den Schmal- oder Längsseiten und werden angeleimt. Der lose Einsatz liegt oben auf ihnen.",
 hAbout:"Über die Skizze",
 about:"Erstellt von Reidar Vik mit ClaudeAI. Die Skizze verwendet im Betrieb keine KI. Alle Berechnungen laufen im Browser, nur die Schriften werden aus dem Internet geladen.",
 ver:"Version", date:"Datum", change:"Änderung",
@@ -1080,14 +1080,14 @@ ariaParts:"Teilezeichnung von {n} verschiedenen Teilen für Kasten, Deckel und I
 ariaInn:"Inneneinteilung: Längsschnitt und Unterteil von oben, innen {dims} mm",
 ariaCut:"Auslegung von {n} Teilen auf {k} Platten von {plate} mm",
 pcs:"{n} Stk.", plate1:"Platte {plate}", plateN:"Platte {i} von {n} · {plate}",
-pA:"Deckelplatte", pB:"Deckel Längsseite", pC:"Deckel Schmalseite", pD:"Unterteil Längsseite", pE:"Unterteil Schmalseite", pF:"Boden", pG:"Längswand", pH:"Querwand", pI:"Auflageleiste", pJ:"Einsatz Boden", pK:"Einsatz Längsseite", pL:"Einsatz Schmalseite", pM:"Randleiste lang", pN:"Randleiste kurz",
+pA:"Deckelplatte", pB:"Deckel Längsseite", pC:"Deckel Schmalseite", pD:"Unterteil Längsseite", pE:"Unterteil Schmalseite", pF:"Boden", pG:"Längswand", pH:"Querwand", pI:"Auflagewand", pJ:"Einsatz Boden", pK:"Einsatz Längsseite", pL:"Einsatz Schmalseite", pM:"Randleiste lang", pN:"Randleiste kurz",
 flht:"Die Höhe des losen Einsatzes", fllt:"Die Länge des losen Einsatzes",
 errMissing:"{label} fehlt. Eine Zahl zwischen {lo} und {hi}{unit} eingeben. Die Skizze verwendet {v}.",
 errRange:"{label} muss zwischen {lo} und {hi}{unit} liegen. Die Skizze verwendet {v}.",
 errMissing0:"{label} fehlt. Eine Zahl zwischen {lo} und {hi}{unit} eingeben oder 0 für volle Länge. Die Skizze verwendet {v}.",
 errRange0:"{label} muss zwischen {lo} und {hi}{unit} liegen oder 0 für volle Länge sein. Die Skizze verwendet {v}.",
 innSupport:"Der lose Einsatz braucht mindestens zwei Wände in derselben Richtung oder ein Kreuz als Auflage. Wände hinzufügen. Der lose Einsatz ist nicht enthalten.",
-innBottom:"Der lose Einsatz kann nicht auf dem Boden stehen, wenn dort Trennwände stehen. Die Trennwände oder Auflageleisten wählen. Der lose Einsatz ist nicht enthalten.",
+innBottom:"Der lose Einsatz kann nicht auf dem Boden stehen, wenn dort Trennwände stehen. Die Trennwände oder zusätzliche Wände wählen. Der lose Einsatz ist nicht enthalten.",
 innRooms:"{label}: {n} Zahlen mit Leerzeichen eingeben, eine für jedes Fach außer dem letzten. Jedes Fach muss mindestens {min} mm haben, und die Fächer teilen sich {sum} mm. Die Fächer sind jetzt gleich groß.",
 stList:"Randleisten von {dims} mm liegen innen an den Längsseiten von Unterteil und Deckel, wo die Scharniere und der Verschluss angeschraubt werden.",
 stNone:"Der Kasten hat keine Inneneinteilung. Trennwände oder einen losen Einsatz hinzufügen oder ein Beispiel ausprobieren.",
@@ -1095,8 +1095,8 @@ stCross:"{n} Fächer mit {h} mm hohen Trennwänden, als loses Kreuz zusammengest
 stGlue:"{n} Fächer mit {h} mm hohen Trennwänden, die eingeleimt werden müssen.",
 stBefore:"Vor dem Anleimen der Randleisten einsetzen.",
 stTrayVegger:"Der lose Einsatz misst außen {dims} mm und liegt auf den Trennwänden, {hk} mm über dem Boden. Bis zum Deckel sind es {gap} mm.",
-stTrayKorts:"Der lose Einsatz misst außen {dims} mm und liegt auf Auflageleisten an den Schmalseiten, {hk} mm über dem Boden. Bis zum Deckel sind es {gap} mm.",
-stTrayLangs:"Der lose Einsatz misst außen {dims} mm und liegt auf Auflageleisten an den Längsseiten, {hk} mm über dem Boden. Bis zum Deckel sind es {gap} mm.",
+stTrayKorts:"Der lose Einsatz misst außen {dims} mm und liegt auf zusätzlichen Wänden innen an den Schmalseiten, {hk} mm über dem Boden. Bis zum Deckel sind es {gap} mm.",
+stTrayLangs:"Der lose Einsatz misst außen {dims} mm und liegt auf zusätzlichen Wänden innen an den Längsseiten, {hk} mm über dem Boden. Bis zum Deckel sind es {gap} mm.",
 stTrayBotn:"Der lose Einsatz misst außen {dims} mm und steht auf dem Boden. Bis zum Deckel sind es {gap} mm.",
 cutBig:"Teil {ids} ist größer als die Platte von {plate} mm. Plattenmaße vergrößern.",
 cutOne:"Die Auslegung braucht {size} mm und passt auf eine Platte. Die Schnittlinien messen außen {line} mm.",
@@ -1139,7 +1139,7 @@ hInn:"Внутрішнє облаштування", walls:"Перегородк�
 romx:"Відділення вздовж довжини, зліва", romy:"Відділення вздовж ширини, спереду",
 roomHint:"Відділення вводьте числами через пробіл, наприклад 120 60. Останнє відділення отримує решту.",
 tray:"Вкладний лоток", trayOn:"Додати вкладний лоток", restsOn:"Спирається на",
-onVegger:"перегородки", onKorts:"опорні планки вздовж коротких сторін", onLangs:"опорні планки вздовж довгих сторін", onBotn:"дно",
+onVegger:"перегородки", onKorts:"додаткові стінки всередині біля коротких сторін", onLangs:"додаткові стінки всередині біля довгих сторін", onBotn:"дно",
 hk:"Висота опори", ht:"Висота, зовні", lt:"Довжина, зовні (0 = повна довжина)",
 common:"Спільне", c:"Зазор навколо вкладних деталей", cHint:"Зазор діє з кожного боку перегородок, планок і вкладного лотка.", demo:"Заповнити приклад",
 capInn:"Угорі поздовжній розріз скриньки. Унизу основа згори без кришки та вкладного лотка, з крайовими планками вздовж краю та внутрішніми розмірами кожного відділення. Пунктирна синя лінія показує, де стоїть вкладний лоток.",
@@ -1157,7 +1157,7 @@ o4:"Фурнітура: тип, розмір і розташування зас�
 o5:"Крайові планки йдуть уздовж довгих стінок, де прикручуються петлі й замок. Вони лежать урівень із краєм основи та кришки й приклеюються зсередини. Короткі стінки планок не потребують. Планки звужують отвір, тому вкладний лоток зроблено відповідно вужчим, а перегородки треба вставити до приклеювання планок.",
 o6:"Гравіювання міститься у файлі різання як зображення у відтінках сірого в шарі «graver». Чи правильно Beam Studio читає зображення і як вони гравіюються на фанері, не перевірено.",
 o7:"Перегородки утворюють вільний хрест. Вони зчіплюються пазами на половину висоти й стоять у скриньці без отворів у зовнішніх стінках. Перегородки, що йдуть лише в одному напрямку, треба приклеїти.",
-o8:"Опорні планки стоять на дні біля стінок і приклеюються.",
+o8:"Додаткові стінки стоять на дні біля коротких або довгих сторін і приклеюються. Вкладний лоток лежить на них зверху.",
 hAbout:"Про ескіз",
 about:"Створив Reidar Vik за допомогою ClaudeAI. Під час роботи ескіз не використовує ШІ. Усі обчислення виконуються в браузері, з інтернету завантажуються лише шрифти.",
 ver:"Версія", date:"Дата", change:"Зміна",
@@ -1171,14 +1171,14 @@ ariaParts:"Креслення {n} різних деталей скриньки, 
 ariaInn:"Внутрішнє облаштування: поздовжній розріз і основа згори, усередині {dims} мм",
 ariaCut:"Розкладка {n} деталей на {k} листах {plate} мм",
 pcs:"{n} шт.", plate1:"Лист {plate}", plateN:"Лист {i} з {n} · {plate}",
-pA:"Верх кришки", pB:"Довга стінка кришки", pC:"Коротка стінка кришки", pD:"Довга стінка основи", pE:"Коротка стінка основи", pF:"Дно", pG:"Поздовжня перегородка", pH:"Поперечна перегородка", pI:"Опорна планка", pJ:"Дно лотка", pK:"Довга стінка лотка", pL:"Коротка стінка лотка", pM:"Крайова планка, довга", pN:"Крайова планка, коротка",
+pA:"Верх кришки", pB:"Довга стінка кришки", pC:"Коротка стінка кришки", pD:"Довга стінка основи", pE:"Коротка стінка основи", pF:"Дно", pG:"Поздовжня перегородка", pH:"Поперечна перегородка", pI:"Опорна стінка", pJ:"Дно лотка", pK:"Довга стінка лотка", pL:"Коротка стінка лотка", pM:"Крайова планка, довга", pN:"Крайова планка, коротка",
 flht:"Висота вкладного лотка", fllt:"Довжина вкладного лотка",
 errMissing:"{label}: значення немає. Введіть число від {lo} до {hi}{unit}. Ескіз використовує {v}.",
 errRange:"{label}: значення має бути від {lo} до {hi}{unit}. Ескіз використовує {v}.",
 errMissing0:"{label}: значення немає. Введіть число від {lo} до {hi}{unit} або 0 для повної довжини. Ескіз використовує {v}.",
 errRange0:"{label}: значення має бути від {lo} до {hi}{unit} або 0 для повної довжини. Ескіз використовує {v}.",
 innSupport:"Вкладному лотку потрібні щонайменше дві перегородки в одному напрямку або один хрест, щоб спиратися. Додайте перегородки. Вкладний лоток не враховано.",
-innBottom:"Вкладний лоток не може стояти на дні, якщо там є перегородки. Виберіть перегородки або опорні планки. Вкладний лоток не враховано.",
+innBottom:"Вкладний лоток не може стояти на дні, якщо там є перегородки. Виберіть перегородки або додаткові стінки. Вкладний лоток не враховано.",
 innRooms:"{label}: введіть {n} чисел через пробіл, по одному для кожного відділення, крім останнього. Кожне відділення має бути щонайменше {min} мм, а разом відділення мають {sum} мм. Зараз відділення однакові.",
 stList:"Крайові планки {dims} мм ідуть уздовж внутрішнього боку довгих стінок основи та кришки, де прикручуються петлі й замок.",
 stNone:"Скринька не має внутрішнього облаштування. Додайте перегородки чи вкладний лоток або спробуйте приклад.",
@@ -1186,8 +1186,8 @@ stCross:"{n} відділень із перегородками заввишки
 stGlue:"{n} відділень із перегородками заввишки {h} мм, які треба приклеїти.",
 stBefore:"Вставте їх до приклеювання крайових планок.",
 stTrayVegger:"Вкладний лоток має зовнішні розміри {dims} мм і спирається на перегородки, {hk} мм над дном. До кришки лишається {gap} мм.",
-stTrayKorts:"Вкладний лоток має зовнішні розміри {dims} мм і спирається на опорні планки вздовж коротких сторін, {hk} мм над дном. До кришки лишається {gap} мм.",
-stTrayLangs:"Вкладний лоток має зовнішні розміри {dims} мм і спирається на опорні планки вздовж довгих сторін, {hk} мм над дном. До кришки лишається {gap} мм.",
+stTrayKorts:"Вкладний лоток має зовнішні розміри {dims} мм і спирається на додаткові стінки всередині біля коротких сторін, {hk} мм над дном. До кришки лишається {gap} мм.",
+stTrayLangs:"Вкладний лоток має зовнішні розміри {dims} мм і спирається на додаткові стінки всередині біля довгих сторін, {hk} мм над дном. До кришки лишається {gap} мм.",
 stTrayBotn:"Вкладний лоток має зовнішні розміри {dims} мм і стоїть на дні. До кришки лишається {gap} мм.",
 cutBig:"Деталь {ids} більша за лист {plate} мм. Збільште розміри листа.",
 cutOne:"Розкладка потребує {size} мм і вміщується на одному листі. Лінії різу займають {line} мм за крайніми точками.",
@@ -1230,7 +1230,7 @@ hInn:"التقسيم الداخلي", walls:"الفواصل", nx:"فواصل ع�
 romx:"الحجرات على امتداد الطول، من اليسار", romy:"الحجرات على امتداد العرض، من الأمام",
 roomHint:"اكتب الحجرات كأرقام تفصل بينها مسافات، مثل 120 60. الحجرة الأخيرة تأخذ الباقي.",
 tray:"صينية متحركة", trayOn:"إضافة صينية متحركة", restsOn:"ترتكز على",
-onVegger:"الفواصل", onKorts:"دعامات على الجانبين القصيرين", onLangs:"دعامات على الجانبين الطويلين", onBotn:"القاع",
+onVegger:"الفواصل", onKorts:"جدران إضافية من الداخل على الجانبين القصيرين", onLangs:"جدران إضافية من الداخل على الجانبين الطويلين", onBotn:"القاع",
 hk:"ارتفاع الارتكاز", ht:"الارتفاع الخارجي", lt:"الطول الخارجي (0 = الطول الكامل)",
 common:"مشترك", c:"الخلوص حول القطع المتحركة", cHint:"الخلوص يُطبَّق على كل جانب من الفواصل والدعامات والصينية المتحركة.", demo:"تعبئة مثال",
 capInn:"في الأعلى مقطع طولي للصندوق. في الأسفل القاعدة من الأعلى دون الغطاء والصينية المتحركة، مع شرائط الحافة والقياسات الداخلية لكل حجرة. الخط الأزرق المتقطع يبيّن موضع الصينية المتحركة.",
@@ -1248,7 +1248,7 @@ o4:"التجهيزات المعدنية: نوع المشبك والمفصلات 
 o5:"تمتد شرائط الحافة على الجانبين الطويلين، حيث تُثبَّت المفصلات والقفل بالبراغي. وتكون في مستوى حافة القاعدة والغطاء وتُلصق من الداخل. لا يحتاج الجانبان القصيران إلى شرائط. تجعل الشرائط الفتحة أضيق، لذلك صُغّر عرض الصينية المتحركة بالمقدار نفسه، ويجب إدخال الفواصل قبل لصق الشرائط.",
 o6:"النقش موجود في ملف القص على شكل صور رمادية في الطبقة «graver». لم يُختبَر إن كان Beam Studio يقرأ الصور بشكل صحيح، ولا كيف تُنقش على الخشب الرقائقي.",
 o7:"الفواصل تشكّل تقاطعًا غير مثبّت. تتشابك بشقوق بنصف الارتفاع وتقف في الصندوق دون ثقوب في الجدران الخارجية. الفواصل التي تمتد في اتجاه واحد فقط يجب لصقها بالغراء.",
-o8:"الدعامات تقف على القاع ملاصقة للجدران وتُلصق بالغراء.",
+o8:"تقف الجدران الإضافية على القاع ملاصقة للجانبين القصيرين أو الطويلين وتُلصق بالغراء. وتستقر الصينية المتحركة فوقها.",
 hAbout:"حول المخطط",
 about:"من إعداد Reidar Vik باستخدام ClaudeAI. المخطط لا يستخدم الذكاء الاصطناعي أثناء الاستعمال. جميع الحسابات تجري في المتصفح، ولا يُجلب من الإنترنت سوى الخطوط.",
 ver:"الإصدار", date:"التاريخ", change:"التغيير",
@@ -1262,14 +1262,14 @@ ariaParts:"رسم {n} قطعة مختلفة للصندوق والغطاء وال
 ariaInn:"التقسيم الداخلي: مقطع طولي والقاعدة من الأعلى، من الداخل {dims} مم",
 ariaCut:"توزيع {n} قطعة على {k} ألواح بقياس {plate} مم",
 pcs:"{n} قطعة", plate1:"لوح {plate}", plateN:"اللوح {i} من {n} · {plate}",
-pA:"سطح الغطاء", pB:"الجانب الطويل للغطاء", pC:"الجانب القصير للغطاء", pD:"الجانب الطويل للقاعدة", pE:"الجانب القصير للقاعدة", pF:"القاع", pG:"فاصل طولي", pH:"فاصل عرضي", pI:"دعامة", pJ:"قاع الصينية", pK:"الجانب الطويل للصينية", pL:"الجانب القصير للصينية", pM:"شريط حافة طويل", pN:"شريط حافة قصير",
+pA:"سطح الغطاء", pB:"الجانب الطويل للغطاء", pC:"الجانب القصير للغطاء", pD:"الجانب الطويل للقاعدة", pE:"الجانب القصير للقاعدة", pF:"القاع", pG:"فاصل طولي", pH:"فاصل عرضي", pI:"جدار ارتكاز", pJ:"قاع الصينية", pK:"الجانب الطويل للصينية", pL:"الجانب القصير للصينية", pM:"شريط حافة طويل", pN:"شريط حافة قصير",
 flht:"ارتفاع الصينية المتحركة", fllt:"طول الصينية المتحركة",
 errMissing:"{label}: القيمة ناقصة. اكتب رقمًا بين {lo} و{hi}{unit}. المخطط يستخدم {v}.",
 errRange:"{label}: يجب أن تكون القيمة بين {lo} و{hi}{unit}. المخطط يستخدم {v}.",
 errMissing0:"{label}: القيمة ناقصة. اكتب رقمًا بين {lo} و{hi}{unit}، أو 0 للطول الكامل. المخطط يستخدم {v}.",
 errRange0:"{label}: يجب أن تكون القيمة بين {lo} و{hi}{unit}، أو 0 للطول الكامل. المخطط يستخدم {v}.",
 innSupport:"الصينية المتحركة تحتاج إلى فاصلين على الأقل في الاتجاه نفسه، أو تقاطع واحد، لترتكز عليه. أضف فواصل. الصينية المتحركة غير مشمولة.",
-innBottom:"لا يمكن أن تقف الصينية المتحركة على القاع عند وجود فواصل هناك. اختر الفواصل أو الدعامات. الصينية المتحركة غير مشمولة.",
+innBottom:"لا يمكن أن تقف الصينية المتحركة على القاع عند وجود فواصل هناك. اختر الفواصل أو الجدران الإضافية. الصينية المتحركة غير مشمولة.",
 innRooms:"{label}: اكتب {n} أرقام تفصل بينها مسافات، رقمًا لكل حجرة عدا الأخيرة. يجب ألا تقل كل حجرة عن {min} مم، ومجموع الحجرات {sum} مم. الحجرات الآن متساوية.",
 stList:"شرائط حافة بقياس {dims} مم تمتد على الجهة الداخلية للجانبين الطويلين في القاعدة والغطاء، حيث تُثبَّت المفصلات والقفل بالبراغي.",
 stNone:"الصندوق بلا تقسيم داخلي. أضف فواصل أو صينية متحركة، أو جرّب مثالًا.",
@@ -1277,8 +1277,8 @@ stCross:"{n} حجرات بفواصل ارتفاعها {h} مم، مجمّعة ع
 stGlue:"{n} حجرات بفواصل ارتفاعها {h} مم، ويجب لصقها بالغراء.",
 stBefore:"أدخلها قبل لصق شرائط الحافة.",
 stTrayVegger:"الصينية المتحركة قياسها الخارجي {dims} مم وترتكز على الفواصل، على ارتفاع {hk} مم فوق القاع. يبقى {gap} مم حتى الغطاء.",
-stTrayKorts:"الصينية المتحركة قياسها الخارجي {dims} مم وترتكز على دعامات على الجانبين القصيرين، على ارتفاع {hk} مم فوق القاع. يبقى {gap} مم حتى الغطاء.",
-stTrayLangs:"الصينية المتحركة قياسها الخارجي {dims} مم وترتكز على دعامات على الجانبين الطويلين، على ارتفاع {hk} مم فوق القاع. يبقى {gap} مم حتى الغطاء.",
+stTrayKorts:"الصينية المتحركة قياسها الخارجي {dims} مم وترتكز على جدران إضافية من الداخل على الجانبين القصيرين، على ارتفاع {hk} مم فوق القاع. يبقى {gap} مم حتى الغطاء.",
+stTrayLangs:"الصينية المتحركة قياسها الخارجي {dims} مم وترتكز على جدران إضافية من الداخل على الجانبين الطويلين، على ارتفاع {hk} مم فوق القاع. يبقى {gap} مم حتى الغطاء.",
 stTrayBotn:"الصينية المتحركة قياسها الخارجي {dims} مم وتقف على القاع. يبقى {gap} مم حتى الغطاء.",
 cutBig:"القطعة {ids} أكبر من اللوح بقياس {plate} مم. كبّر قياسات اللوح.",
 cutOne:"التوزيع يحتاج إلى {size} مم ويتسع له لوح واحد. خطوط القطع تبلغ {line} مم عند أقصى أطرافها.",
@@ -1321,7 +1321,7 @@ hInn:"内部の構成", walls:"仕切り", nx:"横仕切り", pcsU:"枚", ny:"�
 romx:"長さ方向の区画（左から）", romy:"幅方向の区画（手前から）",
 roomHint:"区画は数字を空白で区切って入力します。例: 120 60。最後の区画は残りの寸法になります。",
 tray:"取り外しトレー", trayOn:"取り外しトレーを付ける", restsOn:"載せる場所",
-onVegger:"仕切りの上", onKorts:"短辺側の受け桟", onLangs:"長辺側の受け桟", onBotn:"底",
+onVegger:"仕切りの上", onKorts:"短辺内側の追加の壁", onLangs:"長辺内側の追加の壁", onBotn:"底",
 hk:"載せる高さ", ht:"高さ（外寸）", lt:"長さ（外寸、0 = 全長）",
 common:"共通", c:"外せる部品のすき間", cHint:"すき間は、仕切り、受け桟、取り外しトレーのそれぞれの両側に取ります。", demo:"例を入力",
 capInn:"上は箱の縦断面です。下は、ふたと取り外しトレーを外した本体を上から見た図で、縁に沿った補強材と各区画の内寸を示しています。青い破線は取り外しトレーの位置です。",
@@ -1339,7 +1339,7 @@ o4:"金具: 留め金と蝶番の種類、大きさ、位置は決まってい�
 o5:"縁の補強材は、蝶番と留め金をねじ止めする長い側板に沿って付けます。本体とふたの縁と面一にし、内側に接着します。短い側板には補強材は不要です。補強材の分だけ開口が狭くなるので、取り外しトレーはその分細くしてあり、仕切りは補強材を接着する前に入れる必要があります。",
 o6:"彫刻はカットファイルの「graver」レイヤーにグレースケール画像として入っています。Beam Studio が画像を正しく読み込むか、合板にどう彫られるかは未検証です。",
 o7:"仕切りは固定しない十字組みです。半分の高さの溝で互いにかみ合い、外側の板に穴をあけずに箱の中に立ちます。一方向だけの仕切りは接着が必要です。",
-o8:"受け桟は底の上に立て、側板に接着します。",
+o8:"追加の壁は底の上に立て、短辺または長辺の側板に接着します。取り外しトレーはその上に載ります。",
 hAbout:"このスケッチについて",
 about:"Reidar Vik が ClaudeAI を使って作成しました。使用中に AI は使いません。計算はすべてブラウザー内で行い、インターネットから取得するのはフォントだけです。",
 ver:"バージョン", date:"日付", change:"変更",
@@ -1353,14 +1353,14 @@ ariaParts:"箱、ふた、内部の部品 {n} 種類の部品図",
 ariaInn:"内部の構成: 縦断面と本体を上から見た図、内寸 {dims} mm",
 ariaCut:"{n} 個の部品を {plate} mm の板 {k} 枚に配置",
 pcs:"{n} 枚", plate1:"板 {plate}", plateN:"板 {i} / {n} · {plate}",
-pA:"ふた天板", pB:"ふた長側板", pC:"ふた短側板", pD:"本体長側板", pE:"本体短側板", pF:"底板", pG:"縦仕切り", pH:"横仕切り", pI:"受け桟", pJ:"トレー底板", pK:"トレー長側板", pL:"トレー短側板", pM:"縁補強材（長）", pN:"縁補強材（短）",
+pA:"ふた天板", pB:"ふた長側板", pC:"ふた短側板", pD:"本体長側板", pE:"本体短側板", pF:"底板", pG:"縦仕切り", pH:"横仕切り", pI:"受け壁", pJ:"トレー底板", pK:"トレー長側板", pL:"トレー短側板", pM:"縁補強材（長）", pN:"縁補強材（短）",
 flht:"取り外しトレーの高さ", fllt:"取り外しトレーの長さ",
 errMissing:"{label}: 値がありません。{lo}〜{hi}{unit} の数値を入力してください。スケッチは {v} を使います。",
 errRange:"{label}: {lo}〜{hi}{unit} の範囲で入力してください。スケッチは {v} を使います。",
 errMissing0:"{label}: 値がありません。{lo}〜{hi}{unit} の数値、または全長の場合は 0 を入力してください。スケッチは {v} を使います。",
 errRange0:"{label}: {lo}〜{hi}{unit} の範囲、または全長の場合は 0 を入力してください。スケッチは {v} を使います。",
 innSupport:"取り外しトレーを載せるには、同じ向きの仕切りが 2 枚以上、または十字が 1 組必要です。仕切りを追加してください。取り外しトレーは含まれていません。",
-innBottom:"底に仕切りがあるときは、取り外しトレーを底に置けません。仕切りの上か受け桟を選んでください。取り外しトレーは含まれていません。",
+innBottom:"底に仕切りがあるときは、取り外しトレーを底に置けません。仕切りの上か追加の壁を選んでください。取り外しトレーは含まれていません。",
 innRooms:"{label}: 最後の区画を除く各区画の数値を {n} 個、空白で区切って入力してください。各区画は {min} mm 以上必要で、区画の合計は {sum} mm です。現在は均等に分けています。",
 stList:"{dims} mm の縁補強材が、本体とふたの長い側板の内側に沿って付きます。ここに蝶番と留め金をねじ止めします。",
 stNone:"箱の内部には何もありません。仕切りか取り外しトレーを追加するか、例を試してください。",
@@ -1368,8 +1368,8 @@ stCross:"高さ {h} mm の仕切りで {n} 区画。固定しない十字組み�
 stGlue:"高さ {h} mm の仕切りで {n} 区画。仕切りは接着が必要です。",
 stBefore:"縁補強材を接着する前に入れてください。",
 stTrayVegger:"取り外しトレーは外寸 {dims} mm で、底から {hk} mm の高さで仕切りの上に載ります。ふたまで {gap} mm あります。",
-stTrayKorts:"取り外しトレーは外寸 {dims} mm で、底から {hk} mm の高さで短辺側の受け桟に載ります。ふたまで {gap} mm あります。",
-stTrayLangs:"取り外しトレーは外寸 {dims} mm で、底から {hk} mm の高さで長辺側の受け桟に載ります。ふたまで {gap} mm あります。",
+stTrayKorts:"取り外しトレーは外寸 {dims} mm で、底から {hk} mm の高さで短辺内側の追加の壁に載ります。ふたまで {gap} mm あります。",
+stTrayLangs:"取り外しトレーは外寸 {dims} mm で、底から {hk} mm の高さで長辺内側の追加の壁に載ります。ふたまで {gap} mm あります。",
 stTrayBotn:"取り外しトレーは外寸 {dims} mm で、底に置きます。ふたまで {gap} mm あります。",
 cutBig:"部品 {ids} は {plate} mm の板より大きいです。板の寸法を大きくしてください。",
 cutOne:"配置には {size} mm が必要で、板 1 枚に収まります。切断線の外形は {line} mm です。",
@@ -1412,7 +1412,7 @@ hInn:"内部布局", walls:"隔板", nx:"横向隔板", pcsU:"件", ny:"纵向�
 romx:"沿长度方向的隔间，从左起", romy:"沿宽度方向的隔间，从前起",
 roomHint:"隔间用空格分隔的数字填写，例如 120 60。最后一个隔间占用剩余尺寸。",
 tray:"活动托盘", trayOn:"加入活动托盘", restsOn:"放置于",
-onVegger:"隔板上", onKorts:"短边一侧的支撑条", onLangs:"长边一侧的支撑条", onBotn:"底部",
+onVegger:"隔板上", onKorts:"短边内侧的附加挡板", onLangs:"长边内侧的附加挡板", onBotn:"底部",
 hk:"放置高度", ht:"外部高度", lt:"外部长度（0 = 全长）",
 common:"通用", c:"活动零件周围的间隙", cHint:"间隙适用于隔板、支撑条和活动托盘的每一侧。", demo:"填入示例",
 capInn:"上图是盒子的纵向剖面。下图是去掉盒盖和活动托盘后从上方看的盒体，显示沿边缘的加强条和每个隔间的内部尺寸。蓝色虚线表示活动托盘的位置。",
@@ -1430,7 +1430,7 @@ o4:"五金件：搭扣和合页的类型、大小和位置尚未确定。边缘�
 o5:"边缘加强条沿长侧板布置，合页和锁扣拧在这里。它们与盒体和盒盖的边缘齐平，粘在内侧。短侧板不需要加强条。加强条使开口变窄，因此活动托盘相应变窄，隔板必须在粘合加强条之前放入。",
 o6:"雕刻以灰度图形式放在切割文件的“graver”图层中。Beam Studio 能否正确读取这些图片，以及在胶合板上的雕刻效果，尚未测试。",
 o7:"隔板组成不固定的十字结构。它们通过半高的槽相互卡合，立在盒内，外壁不开孔。只朝一个方向的隔板必须粘合。",
-o8:"支撑条立在底板上并贴着侧壁粘合。",
+o8:"附加挡板立在底板上，贴着短边或长边侧板粘合。活动托盘放在它们上面。",
 hAbout:"关于本草图",
 about:"由 Reidar Vik 使用 ClaudeAI 制作。使用时草图不调用人工智能。所有计算都在浏览器中完成，只有字体从互联网加载。",
 ver:"版本", date:"日期", change:"更改",
@@ -1444,14 +1444,14 @@ ariaParts:"盒体、盒盖和内部布局共 {n} 种零件的零件图",
 ariaInn:"内部布局：纵向剖面和盒体俯视图，内部 {dims} mm",
 ariaCut:"{n} 个零件排布在 {k} 张 {plate} mm 的板上",
 pcs:"{n} 件", plate1:"板材 {plate}", plateN:"第 {i} 张板，共 {n} 张 · {plate}",
-pA:"盖顶板", pB:"盒盖长侧板", pC:"盒盖短侧板", pD:"盒体长侧板", pE:"盒体短侧板", pF:"底板", pG:"纵向隔板", pH:"横向隔板", pI:"支撑条", pJ:"托盘底板", pK:"托盘长侧板", pL:"托盘短侧板", pM:"边缘加强条（长）", pN:"边缘加强条（短）",
+pA:"盖顶板", pB:"盒盖长侧板", pC:"盒盖短侧板", pD:"盒体长侧板", pE:"盒体短侧板", pF:"底板", pG:"纵向隔板", pH:"横向隔板", pI:"支撑挡板", pJ:"托盘底板", pK:"托盘长侧板", pL:"托盘短侧板", pM:"边缘加强条（长）", pN:"边缘加强条（短）",
 flht:"活动托盘的高度", fllt:"活动托盘的长度",
 errMissing:"{label}：缺少数值。请输入 {lo} 到 {hi}{unit} 之间的数字。草图使用 {v}。",
 errRange:"{label}：数值必须在 {lo} 到 {hi}{unit} 之间。草图使用 {v}。",
 errMissing0:"{label}：缺少数值。请输入 {lo} 到 {hi}{unit} 之间的数字，或输入 0 表示全长。草图使用 {v}。",
 errRange0:"{label}：数值必须在 {lo} 到 {hi}{unit} 之间，或输入 0 表示全长。草图使用 {v}。",
 innSupport:"活动托盘至少需要两块同方向的隔板，或一组十字隔板来支撑。请添加隔板。活动托盘未计入。",
-innBottom:"底部有隔板时，活动托盘不能放在底部。请选择隔板或支撑条。活动托盘未计入。",
+innBottom:"底部有隔板时，活动托盘不能放在底部。请选择隔板或附加挡板。活动托盘未计入。",
 innRooms:"{label}：请输入 {n} 个用空格分隔的数字，除最后一个隔间外每个隔间一个。每个隔间至少 {min} mm，各隔间共用 {sum} mm。目前各隔间为等分。",
 stList:"{dims} mm 的边缘加强条沿盒体和盒盖长侧板的内侧布置，合页和锁扣就拧在这里。",
 stNone:"盒子没有内部布局。请添加隔板或活动托盘，或试用示例。",
@@ -1459,8 +1459,8 @@ stCross:"{n} 个隔间，隔板高 {h} mm，组成不固定的十字结构。",
 stGlue:"{n} 个隔间，隔板高 {h} mm，隔板必须粘合固定。",
 stBefore:"请在粘合边缘加强条之前放入。",
 stTrayVegger:"活动托盘外部尺寸为 {dims} mm，放在隔板上，距底部 {hk} mm。距盒盖还有 {gap} mm。",
-stTrayKorts:"活动托盘外部尺寸为 {dims} mm，放在短边一侧的支撑条上，距底部 {hk} mm。距盒盖还有 {gap} mm。",
-stTrayLangs:"活动托盘外部尺寸为 {dims} mm，放在长边一侧的支撑条上，距底部 {hk} mm。距盒盖还有 {gap} mm。",
+stTrayKorts:"活动托盘外部尺寸为 {dims} mm，放在短边内侧的附加挡板上，距底部 {hk} mm。距盒盖还有 {gap} mm。",
+stTrayLangs:"活动托盘外部尺寸为 {dims} mm，放在长边内侧的附加挡板上，距底部 {hk} mm。距盒盖还有 {gap} mm。",
 stTrayBotn:"活动托盘外部尺寸为 {dims} mm，放在底部。距盒盖还有 {gap} mm。",
 cutBig:"零件 {ids} 比 {plate} mm 的板材大。请加大板材尺寸。",
 cutOne:"排布需要 {size} mm，一张板即可放下。切割线的外廓为 {line} mm。",
@@ -1536,7 +1536,8 @@ var PRIS = {
 function plateOf(id){ for (var i = 0; i < PLATER.length; i++) if (PLATER[i].id === id) return PLATER[i]; return null; }
 
 /* Versjon av sjølve skissa. Nyaste først. */
-var APP = { versjon:'0.29', dato:'01.12.2026', historikk:[
+var APP = { versjon:'0.30', dato:'01.12.2026', historikk:[
+  ['0.30', '01.12.2026', 'Handtaka på den lause boksen går aldri nærare innsida av loket enn 5 mm. «Bærelister» heiter no «ekstra veggar innvendig på kortsidene/langsidene» (delen heiter kvilevegg).'],
   ['0.29', '01.12.2026', 'Gripesporet på den lause boksen: avrundinga øvst på kortsidene har same radius som endane på sporet, og det er minst to platetjukkleikar frå botnen inni boksen opp til sporet.'],
   ['0.28', '01.12.2026', 'Handtaka på den lause boksen (kortsidene) går alltid minst 5 mm over underkanten av kantlistene, så boksen ikkje kan setja seg fast under dei. «Kortsidene over kanten» blir auka automatisk når det trengst.'],
   ['0.27', '01.12.2026', 'Kantlistene er berre langs langsidene, der hengslene og låsen blir skrudde fast. Kortsidene treng ingen lister, så den lause boksen blir lengre, og bærelistene ved kortsidene er eitt lag.'],
@@ -1826,14 +1827,18 @@ function interior(p, d){
   var tabbed = WH.concat(WG).some(function(w){ return w.a || w.b; });
   if (rails){
     var rw = (rails === 'korts' ? Bi : Li) - 2*c;
-    parts.push({ id:'I', name:'Bæreliste', qty:railT > t + 1e-9 ? 4 : 2, w:rw, h:hk, pts:rectPts(rw, hk) });
+    parts.push({ id:'I', name:'Kvilevegg', qty:railT > t + 1e-9 ? 4 : 2, w:rw, h:hk, pts:rectPts(rw, hk) });
   }
   var gripSh = 0, gripOn = false, ov = 0, rr = 0, Lt = 0, Bt = 0, Ht = 0, nTL = 0, nTB = 0, nTH = 0, tabs = null, sTL = null, sTB = null, sTH = null;
   if (tray){
     Bt = Bi - 2*c - 2*ins; Ht = p.ht;
     ov = Math.max(0, p.ov || 0);
     /* Handtaka (kortsidene) må stå minst HANDTAK mm over underkanten av kantlistene, så boksen ikkje kan skuvast inn under dei og setja seg fast. */
+    /* Handtaka skal aldri gå nærare innsida av loket enn LOKKLAR mm. */
+    if (hk > Hi - LOKKLAR - 10) hk = Math.max(0, Hi - LOKKLAR - 10);
+    if (hk + Ht > Hi - LOKKLAR) Ht = Math.max(10, Hi - LOKKLAR - hk);
     if (list && zS + HANDTAK - (hk + Ht) > ov) ov = zS + HANDTAK - (hk + Ht);
+    if (hk + Ht + ov > Hi - LOKKLAR) ov = Math.max(0, Hi - LOKKLAR - hk - Ht);
     /* Gripesporet (frå 0.29): éin platetjukkleik står att øvst, og det er minst to platetjukkleikar frå botnen
        inni boksen opp til sporet (tre frå underkanten av kortsida). Avrundinga øvst har same radius som endane på sporet. */
     gripSh = Math.min(12, Ht + ov - 4*t);
@@ -2699,7 +2704,7 @@ function onRails(p){ return p.tray && (p.kvile === 'korts' || p.kvile === 'langs
 function ownF(p){ return p.fmode === 'eigen'; }
 function tabsOn(p){ return p.tray && p.tabman; }
 /* Underkanten av kantlistene (innvendig z), og kor høge kortsidene på den lause boksen minst må gå over kanten. */
-var HANDTAK = 5;
+var HANDTAK = 5, LOKKLAR = 5;
 function zStripEff(p){
   var z = zStrip(p), Hbi = z + p.lw;
   if (!(p.tray && p.guide)) return z;
@@ -2707,7 +2712,7 @@ function zStripEff(p){
   return Hbi - lwB;
 }
 function ovMin(p){ return p.tray && p.list ? Math.max(0, Math.ceil((zStripEff(p) + HANDTAK - hkEff(p) - p.ht)*2)/2) : 0; }
-function hkMax(p){ return p.list ? Math.min(Hin(p) - 11, zStrip(p)) : Hin(p) - 11; }
+function hkMax(p){ return p.list ? Math.min(Hin(p) - LOKKLAR - 10, zStrip(p)) : Hin(p) - LOKKLAR - 10; }
 function hkEff(p){ return !p.tray ? 0 : onRails(p) ? p.hk : (hasWalls(p) || p.kvile === 'vegger') ? p.hs : 0; }
 
 /* Rekkjefølgja tel: grensene til eit felt kan byggja på felta over. */
@@ -2731,10 +2736,10 @@ var fields = [
   { key:'c',    id:'p-c',    grp:'inn', min:K(0), max:K(3) },
   { key:'nx',   id:'p-nx',   grp:'inn', unit:'', int:true, min:K(0), max:function(p){ return Math.max(0, Math.min(8, Math.floor((Lin(p) - 10)/(p.t + 10)))); } },
   { key:'ny',   id:'p-ny',   grp:'inn', unit:'', int:true, min:K(0), max:function(p){ return Math.max(0, Math.min(4, Math.floor((Bin(p) - 10)/(p.t + 10)))); } },
-  { key:'hs',   id:'p-hs',   grp:'inn', active:hasWalls, min:K(10), max:function(p){ return onRails(p) ? hkMax(p) : Hin(p) - 1 - (p.tray ? 10 : 0); } },
+  { key:'hs',   id:'p-hs',   grp:'inn', active:hasWalls, min:K(10), max:function(p){ return onRails(p) ? hkMax(p) : Hin(p) - 1 - (p.tray ? LOKKLAR + 10 : 0); } },
   { key:'hk',   id:'p-hk',   grp:'inn', active:onRails, min:function(p){ return hasWalls(p) ? Math.max(10, p.hs) : 10; }, max:hkMax },
-  { key:'ht',   id:'p-ht',   grp:'inn', active:function(p){ return p.tray; }, min:K(10), max:function(p){ return Hin(p) - hkEff(p) - (p.ov || 0) - 1; } },
-  { key:'ov',   id:'p-ov',   grp:'inn', active:function(p){ return p.tray; }, min:ovMin, max:function(p){ var m = ovMin(p); return Math.max(m, Math.min(30 + m, Hin(p) - 1 - hkEff(p) - p.ht)); } },
+  { key:'ht',   id:'p-ht',   grp:'inn', active:function(p){ return p.tray; }, min:K(10), max:function(p){ return Hin(p) - hkEff(p) - LOKKLAR; } },
+  { key:'ov',   id:'p-ov',   grp:'inn', active:function(p){ return p.tray; }, min:ovMin, max:function(p){ return Math.max(ovMin(p), Hin(p) - LOKKLAR - hkEff(p) - p.ht); } },
   { key:'rr',   id:'p-rr',   grp:'inn', active:function(p){ return p.tray && p.ov > 0 && !p.grip; }, min:K(0), max:K(30) },
   { key:'lt',   id:'p-lt',   grp:'inn', zeroOk:true, active:function(p){ return p.tray && p.kvile !== 'korts'; },
     min:K(40), max:function(p){ return Lin(p) - 2*p.c; } },
